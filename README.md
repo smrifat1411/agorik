@@ -14,8 +14,27 @@ Listed as the Aethermind 2026 rules (section 7.2) require. Each tool, outside AP
 
 | Tool | Used for |
 |---|---|
-| Claude (Anthropic) | Research, documentation and coding help |
+| Claude (Anthropic) | Research, documentation, design and code |
 | Gemini (Google) | Idea discussion |
+
+### Open-source libraries
+
+| Library | License |
+|---|---|
+| React | MIT |
+| Vite, @vitejs/plugin-react | MIT |
+| Tailwind CSS | MIT |
+| TypeScript | Apache-2.0 |
+| Anek Bangla and Noto Sans Bengali, packaged by Fontsource | OFL-1.1 |
+| Material Symbols (icons) | Apache-2.0 |
+
+## Run it
+
+```
+npm install
+npm run dev      # local server
+npm run build    # static files in dist/
+```
 
 ## License
 
