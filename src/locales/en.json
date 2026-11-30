@@ -1,0 +1,14 @@
+{
+  "back": "Go back",
+  "online": "Internet is on",
+  "offline": "No internet, using what is saved on the phone",
+  "mainMenu": "Main menu",
+  "language": "Language",
+  "tabs": {
+    "emergency": "Emergency",
+    "cases": "Applications",
+    "home": "Home",
+    "board": "Hassles",
+    "more": "More"
+  }
+}
