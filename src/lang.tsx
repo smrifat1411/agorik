@@ -5,7 +5,15 @@ import en from './locales/en.json'
 export type Lang = 'bn' | 'en'
 const text: Record<Lang, typeof bn> = { bn, en }
 
-const LangContext = createContext({ lang: 'bn' as Lang, t: bn, setLang: (_: Lang) => {} })
+type Values = Record<string, string | number>
+
+const formatIn = (lang: Lang) => (message: string, values: Values) =>
+  message.replace(/\{(\w+)\}/g, (_, key: string) => {
+    const value = values[key]
+    return typeof value === 'number' ? new Intl.NumberFormat(lang).format(value) : value
+  })
+
+const LangContext = createContext({ lang: 'bn' as Lang, t: bn, format: formatIn('bn'), setLang: (_: Lang) => {} })
 
 export const useLang = () => useContext(LangContext)
 
@@ -27,5 +35,5 @@ export function LangProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [lang])
 
-  return <LangContext value={{ lang, t: text[lang], setLang }}>{children}</LangContext>
+  return <LangContext value={{ lang, t: text[lang], format: formatIn(lang), setLang }}>{children}</LangContext>
 }

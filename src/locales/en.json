@@ -10,5 +10,54 @@
     "home": "Home",
     "board": "Hassles",
     "more": "More"
+  },
+  "sample": "Sample",
+  "services": "All services",
+  "home": {
+    "title": "Tell us your problem",
+    "promise": "For any service, find out the fee, the papers and where to go before you go",
+    "placeholder": "e.g. {example}",
+    "example": "Papers for a passport?",
+    "listening": "Listening…",
+    "search": "Search",
+    "matches": "Matching services",
+    "mic": "Speak",
+    "micStop": "Stop listening",
+    "micOffline": "Speak, needs internet",
+    "micNote": "No internet, so type it for now",
+    "chips": [
+      "Land mutation fee?",
+      "Asked for extra?",
+      "Sent back and forth for a month"
+    ],
+    "passport": "E-passport",
+    "day": "Day {day} / {limit}",
+    "mostNeeded": "Most needed services",
+    "allServices": "See all services",
+    "urgentNow": "urgent now",
+    "tiles": {
+      "medical": "Medical",
+      "birthDeath": "Birth & death",
+      "education": "School & exams",
+      "utilities": "Power, gas, water",
+      "allowances": "Allowances",
+      "violence": "Women & child abuse",
+      "bribe": "Bribe, harassment",
+      "dengue": "Dengue"
+    },
+    "suggestions": {
+      "mutation": "Land mutation",
+      "lostChild": "Lost child",
+      "rail": "Broken rail track",
+      "extraMoney": "Asked for a bribe or extra money",
+      "birth": "Birth registration",
+      "passport": "Passport",
+      "pin": "Someone wants my bKash PIN",
+      "bill": "Electricity bill too high",
+      "oldAge": "Old age allowance",
+      "dengue": "Dengue test and treatment",
+      "earthquake": "Earthquake",
+      "fire": "Fire"
+    }
   }
 }
