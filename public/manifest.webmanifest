@@ -6,5 +6,39 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "id": "/",
+  "shortcuts": [
+    {
+      "name": "জরুরি নম্বর",
+      "short_name": "জরুরি",
+      "url": "/#/emergency"
+    },
+    {
+      "name": "কাছের মানুষকে জানান",
+      "short_name": "জানান",
+      "url": "/#/emergency/help"
+    },
+    {
+      "name": "সমস্যা বলুন",
+      "short_name": "বলুন",
+      "url": "/#/"
+    }
+  ]
 }
