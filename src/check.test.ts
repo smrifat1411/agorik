@@ -49,7 +49,7 @@ test('one story, every wrong in it', () => {
   assert.deepEqual(understand(story).ids, ['passportExtra'])
   const checks = checksOf('passportExtra', story)
   assert.deepEqual(checks.map(({ verdict }) => verdict), ['off', 'off', 'some', 'off'])
-  for (const { said, rule } of checks) assert.ok(checkDraft('ই-পাসপোর্টের', checks).includes(`${said[0]}। নিয়ম: ${rule[0]}`))
+  for (const { said, rule } of checks) assert.match(checkDraft('ই-পাসপোর্টের', checks), new RegExp(`${said[0]} (চাওয়া হয়েছে|লাগবে), কিন্তু (এটা|নিয়মে) ${rule[0]}`))
 })
 
 test('another service shows its own fee beside the amount', () => {

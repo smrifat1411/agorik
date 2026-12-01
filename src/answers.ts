@@ -53,7 +53,7 @@ const guideline: Answer['source'] = [['GRS নির্দেশিকা ২০
 const dip: Answer['source'] = [['পাসপোর্ট অধিদপ্তর', 'Passport department'], 'https://dip.gov.bd/pages/static-pages/6922e033933eb65569e25f86', '2026-11-27']
 const form: Answer['source'] = [['ই-পাসপোর্ট পোর্টাল, নির্দেশাবলী', 'E-passport portal, instructions'], 'https://www.epassport.gov.bd/instructions/instructions', '2026-12-01']
 const land: Answer['source'] = [['ভূমি মন্ত্রণালয়', 'Ministry of Land'], 'https://mutation.land.gov.bd', '2026-11-27']
-const board = (id = ''): Action => ({ label: ['ভোগান্তিতে জানান', 'Tell everyone in Hassles'], to: `#/board${id && `/${id}`}` })
+const board = (id = ''): Action => ({ label: ['ভোগান্তিতে জানান', 'Report it in Hassles'], to: `#/board${id && `/${id}`}` })
 
 // Sample answers for the mockup, from official pages read on the date each one shows.
 export const answers: Record<AnswerId, Answer> = {
@@ -61,9 +61,9 @@ export const answers: Record<AnswerId, Answer> = {
     title: ['ই-পাসপোর্ট করতে', 'Getting an e-passport'],
     facts: [
       ['cost', ['৪,০২৫ টাকা থেকে', 'From Tk 4,025'], ['৫ বছরের, ৪৮ পাতা, সাধারণ', '5 years, 48 pages, regular']],
-      ['papers', ['এনআইডির মূল কপি, ১৮-র কম হলে জন্ম নিবন্ধন', 'Your NID, the original; under 18 the birth registration'], ['সাথে আবেদনের কপি আর টাকা জমার রসিদ। সত্যায়ন লাগে না।', 'With the application copy and the payment receipt. Nothing needs attesting.']],
+      ['papers', ['এনআইডির মূল কপি, ১৮-র কম হলে জন্ম নিবন্ধন', 'Your original NID; if under 18, the birth registration'], ['সাথে আবেদনের কপি আর টাকা জমার রসিদ। সত্যায়ন লাগে না।', 'Plus the application copy and the payment receipt. Nothing needs to be attested.']],
       ['time', ['১৫ কর্মদিবস', '15 working days'], ['ছবি আর আঙুলের ছাপ দেওয়ার দিন থেকে', 'From the day of your photo and fingerprints']],
-      ['where', ['আপনার এলাকার পাসপোর্ট অফিস', 'The passport office of your area']],
+      ['where', ['আপনার এলাকার পাসপোর্ট অফিস', 'Your area’s passport office']],
     ],
     quote: ['পাসপোর্ট অফিস কখনো টাকা জমার লিংক পাঠায় না। লিংক এলে সেটা ভুয়া।', 'The passport office never sends a payment link. If one comes, it is fake.'],
     actions: [online(['অনলাইনে আবেদন করুন', 'Apply online'], 'https://www.epassport.gov.bd'), call16445],
@@ -71,7 +71,7 @@ export const answers: Record<AnswerId, Answer> = {
     next: ['applied', 'passportCheck', 'passportExtra', 'passportLate'],
   },
   passportStatus: {
-    title: ['পাসপোর্ট কতদূর হলো', 'How far your passport is'],
+    title: ['পাসপোর্ট কতদূর হলো', 'Passport status'],
     facts: [
       ['need', ['১৩ সংখ্যার আবেদন আইডি', 'The 13-digit application ID'], ['ছবি তোলার দিন যে রসিদ দিয়েছে, সেখানে লেখা', 'On the slip you got on the photo day']],
       ['cost', ['ফ্রি', 'Free']],
@@ -81,7 +81,7 @@ export const answers: Record<AnswerId, Answer> = {
     next: ['applied', 'passportLate'],
   },
   passportCheck: {
-    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you, and the rule'],
+    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you vs the rule'],
     facts: [['papers', ['আবেদনের কপি, এনআইডি আর টাকা জমার রসিদ', 'Application copy, NID and payment receipt'], ['১৮-র কম হলে ইংরেজি জন্ম নিবন্ধন। সরকারি চাকরি, তথ্য বদল বা হারানো পাসপোর্ট হলে আরও কাগজ লাগে।', 'Under 18 the English birth registration. Government staff, changed data and lost passports need more.']]],
     actions: [call16445, board('passport')],
     steps: passportSteps,
@@ -90,7 +90,7 @@ export const answers: Record<AnswerId, Answer> = {
     next: ['passportExtra', 'passportLate', 'passport'],
   },
   passportExtra: {
-    title: ['পাসপোর্টে বাড়তি টাকা চাইলে', 'If they want extra for a passport'],
+    title: ['পাসপোর্টে বাড়তি টাকা চাইলে', 'If they ask for extra money for a passport'],
     facts: [['cost', ['সরকারি ফি ৪,০২৫ টাকা থেকে', 'The official fee starts at Tk 4,025'], ['টাকা জমা হয় অনলাইনে বা ব্যাংকে, রসিদ পাবেন', 'You pay it online or at a bank, and get a receipt']]],
     actions: [board('passport'), callAcc],
     steps: passportSteps,
@@ -100,7 +100,7 @@ export const answers: Record<AnswerId, Answer> = {
   },
   passportLate: {
     title: ['পাসপোর্টের সময় পার হলে', 'If your passport is late'],
-    facts: [['time', ['১৫ কর্মদিবসে পাওয়ার কথা', 'It is due in 15 working days'], ['ছবি আর আঙুলের ছাপ দেওয়ার দিন থেকে', 'From the day of your photo and fingerprints']]],
+    facts: [['time', ['১৫ কর্মদিবসে পাওয়ার কথা', 'It’s due in 15 working days'], ['ছবি আর আঙুলের ছাপ দেওয়ার দিন থেকে', 'From the day of your photo and fingerprints']]],
     actions: [call16445, online(['অনলাইনে অভিযোগ করুন', 'Complain online'], grsForm)],
     steps: passportSteps,
     draft: lateDraft('ই-পাসপোর্টের', 'নিয়ম অনুযায়ী ১৫ কর্মদিবসে পাওয়ার কথা, '),
@@ -120,7 +120,7 @@ export const answers: Record<AnswerId, Answer> = {
     next: ['landStatus', 'landPay', 'landExtra', 'landLate'],
   },
   landStatus: {
-    title: ['নামজারি কতদূর হলো', 'How far your mutation is'],
+    title: ['নামজারি কতদূর হলো', 'Mutation status'],
     facts: [['need', ['বিভাগের নাম আর আবেদন নম্বর', 'Your division and application number']], ['get', ['ফাইল কার কাছে, শুনানি কবে', 'Who holds the file and when the hearing is']], ['cost', ['ফ্রি', 'Free']]],
     actions: [online(['অনলাইনে দেখুন', 'Check online'], 'https://mutation.land.gov.bd/search-application'), call16122],
     source: land,
@@ -129,13 +129,13 @@ export const answers: Record<AnswerId, Answer> = {
   landPay: {
     title: ['অনুমোদনের পরের ফি', 'The fee after approval'],
     plain: ['অফিসে এটাকে ডিসিআর ফি বলে', 'The office calls it the DCR fee'],
-    facts: [['cost', ['১,১০০ টাকা', 'Tk 1,100']], ['time', ['অনুমোদনের ৩০ দিনের মধ্যে', 'Within 30 days of approval'], ['না দিলে আবেদন নিজে থেকে বন্ধ হয়ে যায়', 'After that the application closes by itself']]],
+    facts: [['cost', ['১,১০০ টাকা', 'Tk 1,100']], ['time', ['অনুমোদনের ৩০ দিনের মধ্যে', 'Within 30 days of approval'], ['না দিলে আবেদন নিজে থেকে বন্ধ হয়ে যায়', 'After that the application closes on its own']]],
     actions: [online(['অনলাইনে ফি দিন', 'Pay online'], 'https://mutation.land.gov.bd'), call16122],
     source: land,
     next: ['landExtra'],
   },
   landCheck: {
-    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you, and the rule'],
+    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you vs the rule'],
     facts: [['papers', ['সবার এক রকম কাগজ লাগে না', 'Not everyone needs the same papers'], ['কোনটা লাগবে, ১৬১২২-এ ফোন করে মিলিয়ে নিন', 'Call 16122 to check which ones']]],
     actions: [call16122, board('land')],
     steps: landSteps,
@@ -144,7 +144,7 @@ export const answers: Record<AnswerId, Answer> = {
     next: ['landExtra', 'landLate', 'land'],
   },
   landExtra: {
-    title: ['নামজারিতে বাড়তি টাকা চাইলে', 'If they want extra for a mutation'],
+    title: ['নামজারিতে বাড়তি টাকা চাইলে', 'If they ask for extra money for a mutation'],
     facts: [['cost', ['সরকারি ফি মোট ১,১৭০ টাকা', 'The official fee is Tk 1,170 in all'], ['আবেদনের সময় ৭০, অনুমোদন হলে ১,১০০', '70 when you apply, 1,100 once approved']]],
     actions: [board('land'), call16122],
     steps: landSteps,
@@ -154,7 +154,7 @@ export const answers: Record<AnswerId, Answer> = {
   },
   landLate: {
     title: ['নামজারির সময় পার হলে', 'If your mutation is late'],
-    facts: [['time', ['২৮ দিনে হওয়ার কথা', 'It is due in 28 days']]],
+    facts: [['time', ['২৮ দিনে হওয়ার কথা', 'It’s due in 28 days']]],
     actions: [call16122, online(['অনলাইনে অভিযোগ করুন', 'Complain online'], 'https://hotline.land.gov.bd')],
     steps: landSteps,
     draft: lateDraft('জমির নামজারির', 'নিয়ম অনুযায়ী ২৮ দিনে হওয়ার কথা, '),
@@ -162,8 +162,8 @@ export const answers: Record<AnswerId, Answer> = {
     next: [board('land'), 'landExtra'],
   },
   otherCheck: {
-    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you, and the rule'],
-    plain: ['এই কাজের নিয়ম এখনো আমাদের কাছে নেই। ৩৩৩-এ ফোন করে মিলিয়ে নিন।', 'We do not have the rule for this work yet. Call 333 and check.'],
+    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you vs the rule'],
+    plain: ['এই কাজের নিয়ম এখনো আমাদের কাছে নেই। ৩৩৩-এ ফোন করে মিলিয়ে নিন।', 'We don’t have the rule for this service yet. Call 333 to check.'],
     facts: [],
     actions: [call333, board()],
     steps: grsSteps,
@@ -171,7 +171,7 @@ export const answers: Record<AnswerId, Answer> = {
     next: ['otherExtra', 'otherLate'],
   },
   otherExtra: {
-    title: ['কেউ ঘুষ বা বাড়তি টাকা চাইলে', 'If someone wants a bribe or extra money'],
+    title: ['কেউ ঘুষ বা বাড়তি টাকা চাইলে', 'If someone asks for a bribe or extra money'],
     facts: [],
     actions: [callAcc, board()],
     steps: grsSteps,
@@ -180,7 +180,7 @@ export const answers: Record<AnswerId, Answer> = {
     next: ['otherLate'],
   },
   otherLate: {
-    title: ['অফিস ঘোরালে বা সময় পার হলে', 'If the office sends you back and forth'],
+    title: ['অফিস ঘোরালে বা সময় পার হলে', 'If the office keeps sending you back and forth'],
     facts: [],
     actions: [online(['অনলাইনে অভিযোগ করুন', 'Complain online'], grsForm), call333],
     steps: grsSteps,
@@ -198,8 +198,8 @@ export const answers: Record<AnswerId, Answer> = {
     next: [{ label: ['পিন বা টাকা দিয়ে ফেলেছি', 'I already gave the PIN or money'], to: '#/emergency/money' }],
   },
   atm: {
-    title: ['এটিএমে টাকা কেটেছে, হাতে আসেনি', 'The ATM took the money but gave none'],
-    facts: [['where', ['আগে নিজের ব্যাংকে জানান', 'Tell your own bank first'], ['কাজ না হলে বাংলাদেশ ব্যাংকে', 'If that fails, Bangladesh Bank']], ['time', ['ব্যাংক ১০ দিনে জানাবে', 'The bank answers in 10 days'], ['সর্বোচ্চ ৪৫ দিন', '45 at most']], ['need', ['তারিখ, কত টাকা, কোন বুথ', 'The date, the amount and the booth']]],
+    title: ['এটিএমে টাকা কেটেছে, হাতে আসেনি', 'The ATM debited my account but gave no cash'],
+    facts: [['where', ['আগে নিজের ব্যাংকে জানান', 'Tell your own bank first'], ['কাজ না হলে বাংলাদেশ ব্যাংকে', 'If that fails, Bangladesh Bank']], ['time', ['ব্যাংক ১০ দিনে জানাবে', 'The bank replies within 10 days'], ['সর্বোচ্চ ৪৫ দিন', '45 days at most']], ['need', ['তারিখ, কত টাকা, কোন বুথ', 'The date, the amount and the booth']]],
     quote: ['পিন, ওটিপি বা পুরো কার্ড নম্বর কাউকে দেবেন না।', 'Never give anyone the PIN, an OTP or the full card number.'],
     actions: [{ label: ['একজনের আবেদন কতদূর, দেখুন', 'See how one request went'], to: '#/cases/bank' }, call(['বাংলাদেশ ব্যাংক, ১৬২৩৬', 'Bangladesh Bank, 16236'], '16236')],
     source: [['বাংলাদেশ ব্যাংক', 'Bangladesh Bank'], 'https://www.bb.org.bd/en/index.php/services/cipc_procedure', '2026-11-29'],
@@ -208,7 +208,7 @@ export const answers: Record<AnswerId, Answer> = {
   gd: {
     title: ['হারানো শিশুর জন্য জিডি', 'A GD for a lost child'],
     plain: ['জিডি মানে থানায় লিখে জানানো', 'A GD is a written report at the police station'],
-    facts: [['where', ['কাছের থানায়, ২৪ ঘণ্টা', 'At the nearest station, 24 hours']], ['get', ['জিডি নম্বর, এটা রেখে দিন', 'A GD number; keep it']]],
+    facts: [['where', ['কাছের থানায়, ২৪ ঘণ্টা', 'At the nearest station, 24 hours']], ['get', ['জিডি নম্বর, এটা রেখে দিন', 'A GD number, keep it safe']]],
     actions: [online(['অনলাইনে জিডি করুন', 'File the GD online'], 'https://gd.police.gov.bd/')],
     draft: 'বরাবর\nভারপ্রাপ্ত কর্মকর্তা, [থানার নাম] থানা\n\nবিষয়: হারানো শিশুর জন্য সাধারণ ডায়েরি\n\nআমার সন্তান [নাম], বয়স [কত] বছর, [তারিখ ও সময়] [কোথায়] থেকে হারিয়ে গেছে। পরনে ছিল [পোশাক]। উচ্চতা [কত]। খুঁজে পেতে সাহায্যের অনুরোধ করছি।\n\n[নাম, শিশুর সাথে সম্পর্ক]\n[ফোন নম্বর]',
     source: [['gd.police.gov.bd', 'gd.police.gov.bd'], 'https://gd.police.gov.bd/', '2026-11-29'],
@@ -216,9 +216,9 @@ export const answers: Record<AnswerId, Answer> = {
   },
   relief: {
     title: ['ক্ষতির সরকারি সাহায্য', 'Government relief after a loss'],
-    plain: ['দুর্যোগ, আগুন বা বড় দুর্ঘটনায় অসচ্ছল পরিবারের জন্য', 'For poor families after a disaster, a fire or a big accident'],
+    plain: ['দুর্যোগ, আগুন বা বড় দুর্ঘটনায় অসচ্ছল পরিবারের জন্য', 'For low-income families after a disaster, a fire or a major accident'],
     facts: [
-      ['get', ['পরিবার প্রতি ১০,০০০ টাকা পর্যন্ত', 'Up to Tk 10,000 for a family'], ['আহত হলে ২৫,০০০, মারা গেলে ৫০,০০০ পর্যন্ত', 'Up to 25,000 if injured, 50,000 for a death']],
+      ['get', ['পরিবার প্রতি ১০,০০০ টাকা পর্যন্ত', 'Up to Tk 10,000 per family'], ['আহত হলে ২৫,০০০, মারা গেলে ৫০,০০০ পর্যন্ত', 'Up to 25,000 if injured, 50,000 for a death']],
       ['papers', ['এনআইডি আর সাহায্যের ফরম', 'Your NID and the relief form']],
       ['where', ['ওয়ার্ড মেম্বার, ইউনিয়ন পরিষদ বা ইউএনও অফিস', 'Ward member, union council or UNO office']],
     ],
@@ -230,7 +230,7 @@ export const answers: Record<AnswerId, Answer> = {
     title: ['সড়ক দুর্ঘটনার ক্ষতিপূরণ', 'Road accident compensation'],
     facts: [
       ['get', ['মারা গেলে ৫ লাখ টাকা', 'Tk 5 lakh for a death'], ['অঙ্গ হারালে বা আর সুস্থ না হলে ৩ লাখ, অন্য আঘাতে ১ লাখ', '3 lakh for a lost limb or no recovery, 1 lakh for other injuries']],
-      ['time', ['দেরি না করে আবেদন করুন', 'Apply soon'], ['সময় এখন ৯০ দিন, আগে ছিল ৩০', 'The limit is now 90 days; it was 30']],
+      ['time', ['দেরি না করে আবেদন করুন', 'Apply without delay'], ['সময় এখন ৯০ দিন, আগে ছিল ৩০', 'The limit is now 90 days; it was 30']],
       ['papers', ['ফরম ৩২, মামলার কাগজ, হাসপাতালের কাগজ বা মৃত্যু সনদ', 'Form 32, case papers, hospital papers or death certificate']],
       ['where', ['বিআরটিএর ট্রাস্টি বোর্ডে, অনলাইনেও', 'To the BRTA trustee board, online too']],
     ],
@@ -239,7 +239,7 @@ export const answers: Record<AnswerId, Answer> = {
     next: ['otherExtra', 'otherLate'],
   },
   unknown: {
-    title: ['এটা এখনো আমাদের তালিকায় নেই', 'This is not in our list yet'],
+    title: ['এটা এখনো আমাদের তালিকায় নেই', 'This isn’t on our list yet'],
     plain: ['যেকোনো সরকারি কাজে এই তিন জায়গায় জানাতে পারেন', 'For any government service you can turn to these three'],
     facts: [],
     steps: [
@@ -254,25 +254,25 @@ export const answers: Record<AnswerId, Answer> = {
 
 // What a chip says to open an answer.
 export const chipFor: Record<string, Text> = {
-  applied: ['আবেদন করে ফেলেছি', 'I have applied'],
+  applied: ['আবেদন করে ফেলেছি', 'I’ve applied'],
   passport: ['ফি আর কাগজ', 'Fee and papers'],
-  passportStatus: ['কতদূর হলো দেখব', 'See how far it is'],
-  passportCheck: ['অফিস অন্য কথা বলছে', 'They tell me something else'],
+  passportStatus: ['কতদূর হলো দেখব', 'Check the status'],
+  passportCheck: ['অফিস অন্য কথা বলছে', 'They’re telling me something else'],
   passportExtra: ['বাড়তি টাকা চাইছে', 'They want extra money'],
-  passportLate: ['সময় পার হয়ে গেছে', 'It is late'],
+  passportLate: ['সময় পার হয়ে গেছে', 'It’s overdue'],
   land: ['ফি আর সময়', 'Fee and time'],
-  landStatus: ['কতদূর হলো দেখব', 'See how far it is'],
-  landPay: ['অনুমোদন হয়েছে, ফি দেব', 'Approved, I will pay'],
-  landCheck: ['অফিস অন্য কথা বলছে', 'They tell me something else'],
+  landStatus: ['কতদূর হলো দেখব', 'Check the status'],
+  landPay: ['অনুমোদন হয়েছে, ফি দেব', 'Approved, I’ll pay the fee'],
+  landCheck: ['অফিস অন্য কথা বলছে', 'They’re telling me something else'],
   landExtra: ['বাড়তি টাকা চাইছে', 'They want extra money'],
-  landLate: ['সময় পার হয়ে গেছে', 'It is late'],
+  landLate: ['সময় পার হয়ে গেছে', 'It’s overdue'],
   otherExtra: ['বাড়তি টাকা চাইছে', 'They want extra money'],
-  otherLate: ['অফিস ঘোরাচ্ছে', 'They send me back and forth'],
+  otherLate: ['অফিস ঘোরাচ্ছে', 'They keep sending me back and forth'],
   eticket: ['হাসপাতালের টিকিট', 'Hospital ticket'],
   rescrutiny: ['খাতা আবার দেখাব', 'Have it re-checked'],
   bill: ['বিল বেশি এসেছে', 'The bill is too high'],
-  billCheck: ['বিল কত, দেখব', 'See the bill'],
-  noAllowance: ['টাকা আসেনি', 'The money did not come'],
+  billCheck: ['বিল কত, দেখব', 'Check my bill'],
+  noAllowance: ['টাকা আসেনি', 'The money didn’t come'],
 }
 export const services = { passport: ['ই-পাসপোর্ট', 'E-passport'], land: ['জমির নামজারি', 'Land mutation'], other: ['অন্য কাজ', 'Something else'] } satisfies Record<string, Text>
 

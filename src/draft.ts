@@ -115,7 +115,7 @@ export function nightDraft(found: Case, track: TrackId, rung: number): string {
 const taka = new Intl.NumberFormat('bn')
 const toldText: Partial<Record<Told['kind'], (told: Told) => string>> = {
   money: ({ amount }) => (amount ? `ফাইলের জন্য আরও ${taka.format(amount)} টাকা চাওয়া হয়েছে` : 'ফাইলের জন্য বাড়তি টাকা চাওয়া হয়েছে'),
-  papers: () => 'আমার কাগজ ফেরত দেওয়া হয়েছে',
+  papers: () => 'কাগজের কথা বলে আমাকে ফিরিয়ে দেওয়া হয়েছে',
   known: () => 'সিরিয়াল না মেনে পরিচিত একজনকে আগে সেবা দেওয়া হয়েছে',
 }
 

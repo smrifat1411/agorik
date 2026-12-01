@@ -4,7 +4,7 @@ import type { Text } from './numbers'
 type Source = NonNullable<Answer['source']>
 // ok: it is in the rule. some: only some people need it. off: it is not in the rule. plain: shown side by side, not judged.
 type Verdict = 'ok' | 'some' | 'off' | 'plain'
-export type Check = { said: Text; rule: Text; note?: Text; verdict: Verdict; source: Source }
+export type Check = { said: Text; rule: Text; note?: Text; verdict: Verdict; source: Source; time?: true }
 type Paper = { name: Text; words: RegExp; verdict: Verdict; rule: Text; note: Text }
 
 const form: Source = [['ই-পাসপোর্ট পোর্টাল, নির্দেশাবলী', 'E-passport portal, instructions'], 'https://www.epassport.gov.bd/instructions/instructions', '2026-12-01']
@@ -14,7 +14,7 @@ const landFees: Source = [['ভূমি মন্ত্রণালয়', 'Mi
 const landTime: Source = [['মিউটেশন সিস্টেম', 'Mutation system'], 'https://mutation.land.gov.bd', '2026-12-01']
 
 const askWhy: Text = ['পোর্টালে লেখা “প্রযোজ্য ক্ষেত্রে”। আপনার বেলায় কেন লাগবে, লিখে দিতে বলুন।', 'The portal says “where applicable”. Ask them to write down why you need it.']
-const notListed: Text = ['চার্টার আর পোর্টালের তালিকায় এই কাগজের নাম নেই। নাম বা তথ্য বদলালে আলাদা কাগজ লাগতে পারে।', 'It is not named in the charter or on the portal. A change of name or data may need other papers.']
+const notListed: Text = ['চার্টার আর পোর্টালের তালিকায় এই কাগজের নাম নেই। নাম বা তথ্য বদলালে আলাদা কাগজ লাগতে পারে।', 'It isn’t listed in the charter or on the portal. A change of name or other details may need more papers.']
 const none: Text = ['লাগে না', 'Not needed']
 const someNeed: Text = ['কারও কারও লাগে', 'Only some need it']
 const offList: Text = ['তালিকায় নেই', 'Not on the list']
@@ -23,19 +23,19 @@ const needed: Text = ['লাগে', 'Needed']
 
 // Read on the portal (3 Aug 2026) and in the charter (17 Nov 2026). Police clearance is from the charter's PDF.
 export const papers: (Paper & { source?: Source })[] = [
-  { name: ['সত্যায়িত কাগজ', 'Attested papers'], words: /সত্যায়|attest/, verdict: 'off', rule: none, note: ['ই-পাসপোর্টে কোনো কাগজ সত্যায়ন করতে হয় না।', 'An e-passport needs no paper attested.'] },
-  { name: ['ছবি', 'A photo'], words: /ছবি(?! ?(তোল|তুল|আর|দেওয়ার দিন))|photo(?! day)/, verdict: 'off', rule: ['৬ বছর হলে লাগে না', 'Not from age 6'], note: ['ফরমে ছবি লাগে না। শুধু ৬ বছরের কম হলে 3R সাইজের ছবি দিতে হয়।', 'The form needs no photo. Only a child under 6 brings one, in 3R size.'] },
+  { name: ['সত্যায়িত কাগজ', 'Attested papers'], words: /সত্যায়|attest/, verdict: 'off', rule: none, note: ['ই-পাসপোর্টে কোনো কাগজ সত্যায়ন করতে হয় না।', 'No paper needs to be attested for an e-passport.'] },
+  { name: ['ছবি', 'A photo'], words: /ছবি(?! ?(তোল|তুল|আর|দেওয়ার দিন))|photo(?! day)/, verdict: 'off', rule: ['৬ বছর হলে লাগে না', 'Not needed from age 6'], note: ['ফরমে ছবি লাগে না। শুধু ৬ বছরের কম হলে 3R সাইজের ছবি দিতে হয়।', 'The form needs no photo. Only a child under 6 brings one, in 3R size.'] },
   { name: ['প্রত্যয়নপত্র', 'A certification letter'], words: /প্রত্যয়ন|certification letter/, verdict: 'some', rule: someNeed, note: askWhy },
   { name: ['চেয়ারম্যান বা কাউন্সিলরের সনদ', 'A chairman’s or councillor’s certificate'], words: /চেয়ারম্যান|কাউন্সিলর|নাগরিক(ত্ব)? ?সনদ|chairman|councillor/, verdict: 'off', rule: offList, note: notListed, source: charter },
   { name: ['বিদ্যুৎ বা গ্যাসের বিল', 'A power or gas bill'], words: /(বিদ্যুৎ|গ্যাস|কারেন্ট).*বিল|utility bill|power bill/, verdict: 'off', rule: offList, note: notListed, source: charter },
   { name: ['বিয়ের কাগজ', 'Marriage papers'], words: /বিবাহ|বিয়ে|কাবিন|নিকাহ|marriage/, verdict: 'some', rule: someNeed, note: askWhy },
-  { name: ['অনাপত্তি সনদ (এনওসি)', 'A no-objection certificate (NOC)'], words: /এনওসি|অনাপত্তি|\bnoc\b/, verdict: 'some', rule: ['সরকারি চাকরি হলে', 'For government staff'], note: ['সরকারি বা স্বায়ত্তশাসিত অফিসে চাকরি করলে। সরকারি চাকরিজীবীর স্বামী, স্ত্রী আর ১৫ বছরের কম বয়সী সন্তানেরও লাগে।', 'For government and autonomous staff. The spouse and the children under 15 of government staff need it too.'], source: charter },
+  { name: ['অনাপত্তি সনদ (এনওসি)', 'A no-objection certificate (NOC)'], words: /এনওসি|অনাপত্তি|\bnoc\b/, verdict: 'some', rule: ['সরকারি চাকরি হলে', 'For government staff'], note: ['সরকারি বা স্বায়ত্তশাসিত অফিসে চাকরি করলে। সরকারি চাকরিজীবীর স্বামী, স্ত্রী আর ১৫ বছরের কম বয়সী সন্তানেরও লাগে।', 'For staff of government and autonomous offices. A government employee’s spouse and children under 15 need it too.'], source: charter },
   { name: ['পেশার সনদ', 'A professional certificate'], words: /পেশা|টেকনিক্যাল|profession|technical/, verdict: 'some', rule: ['কিছু পেশায় লাগে', 'For some professions'], note: ['যেমন ডাক্তার, ইঞ্জিনিয়ার আর ড্রাইভার।', 'Such as doctors, engineers and drivers.'] },
   { name: ['পুলিশ ক্লিয়ারেন্স', 'Police clearance'], words: /পুলিশ ?(ক্লিয়|ভেরি)|police (clear|verif)/, verdict: 'some', rule: ['শুধু অতি জরুরিতে', 'Super express only'], note: ['২ কর্মদিবসের অতি জরুরি আবেদনে লাগে। সাধারণ আর জরুরি আবেদনের তালিকায় নেই।', 'For the 2-working-day super express. It is not on the list for regular or express.'], source: charter },
-  { name: ['জন্ম নিবন্ধন', 'Birth registration'], words: /জন্ম ?(নিবন্ধন|সনদ)|birth (reg|cert)/, verdict: 'some', rule: ['২০ বছর পর্যন্ত', 'Up to age 20'], note: ['১৮-র কম হলে ইংরেজি জন্ম নিবন্ধন, ১৮ থেকে ২০ হলে সেটা বা এনআইডি। ২০-এর বেশি হলে এনআইডি।', 'Under 18 the English birth registration, from 18 to 20 that or the NID. Over 20 the NID.'] },
-  { name: ['এনআইডি', 'NID'], words: /এনআইডি|জাতীয় পরিচয়|\bnid\b/, verdict: 'ok', rule: needed, note: ['২০ বছরের বেশি হলে লাগবেই। ১৮-র কম হলে মা বা বাবার এনআইডি নম্বর।', 'Always over 20. Under 18, the NID number of a parent.'] },
+  { name: ['জন্ম নিবন্ধন', 'Birth registration'], words: /জন্ম ?(নিবন্ধন|সনদ)|birth (reg|cert)/, verdict: 'some', rule: ['২০ বছর পর্যন্ত', 'Up to age 20'], note: ['১৮-র কম হলে ইংরেজি জন্ম নিবন্ধন, ১৮ থেকে ২০ হলে সেটা বা এনআইডি। ২০-এর বেশি হলে এনআইডি।', 'Under 18: the English birth registration. From 18 to 20: that or the NID. Over 20: the NID.'] },
+  { name: ['এনআইডি', 'NID'], words: /এনআইডি|জাতীয় পরিচয়|\bnid\b/, verdict: 'ok', rule: needed, note: ['২০ বছরের বেশি হলে লাগবেই। ১৮-র কম হলে মা বা বাবার এনআইডি নম্বর।', 'Always needed over 20. Under 18, a parent’s NID number.'] },
   { name: ['টাকা জমার রসিদ', 'The payment receipt'], words: /রসিদ|চালান|receipt|challan/, verdict: 'ok', rule: needed, note: ['ফি জমার এ-চালান কপি।', 'The A-Challan copy of your payment.'], source: charter },
-  { name: ['আগের পাসপোর্ট', 'The old passport'], words: /(আগের|পুরনো|পুরোনো|পুরাতন) পাসপোর্ট|old passport/, verdict: 'some', rule: ['আগে পাসপোর্ট থাকলে', 'If you had one before'], note: ['মূল বইটা দেখাতে হয়।', 'You show the original book.'] },
+  { name: ['আগের পাসপোর্ট', 'The old passport'], words: /(আগের|পুরনো|পুরোনো|পুরাতন) পাসপোর্ট|old passport/, verdict: 'some', rule: ['আগে পাসপোর্ট থাকলে', 'If you had one before'], note: ['মূল বইটা দেখাতে হয়।', 'You have to show the original passport.'] },
   { name: ['জিডি', 'A GD'], words: /জিডি|\bgd\b/, verdict: 'some', rule: ['পাসপোর্ট হারালে', 'If it was lost'], note: ['হারানো বা চুরি হলে মূল জিডির কপি লাগে।', 'If it was lost or stolen, the original GD copy.'] },
 ]
 
@@ -113,8 +113,8 @@ function daysCheck(service: 'passport' | 'land', { words, days }: { words: strin
   const limit = service === 'land' ? 28 : 21
   const said: Text = [bnDigits(words), words]
   return service === 'land'
-    ? { said, rule: ['২৮ দিন', '28 days'], verdict: days > limit ? 'off' : 'ok', source: landTime }
-    : { said, rule: ['১৫ কর্মদিবস', '15 working days'], note: ['জরুরি হলে ৭, অতি জরুরি হলে ২ কর্মদিবস। ছবি আর আঙুলের ছাপ দেওয়ার দিন থেকে।', 'Express 7, super express 2. Counted from the day of your photo and fingerprints.'], verdict: days > limit ? 'off' : 'ok', source: fees }
+    ? { said, rule: ['২৮ দিন', '28 days'], verdict: days > limit ? 'off' : 'ok', source: landTime, time: true }
+    : { said, rule: ['১৫ কর্মদিবস', '15 working days'], note: ['জরুরি হলে ৭, অতি জরুরি হলে ২ কর্মদিবস। ছবি আর আঙুলের ছাপ দেওয়ার দিন থেকে।', 'Express 7, super express 2. Counted from the day of your photo and fingerprints.'], verdict: days > limit ? 'off' : 'ok', source: fees, time: true }
 }
 
 // What the citizen was told, each beside the rule. For another service, only its fee.
@@ -135,7 +135,7 @@ export function checksOf(id: string, question: string, other?: Answer): Check[] 
 
 // The complaint names each thing asked for and the rule it goes against.
 export function checkDraft(work: string, checks: Check[]) {
-  const lines = checks.filter(({ verdict }) => verdict !== 'ok').map(({ said, rule, source }, index) =>
-    `${bnDigits(String(index + 1))}. আমাকে বলা হয়েছে: ${said[0]}। নিয়ম: ${rule[0]} (${source[0][0]})।`)
+  const lines = checks.filter(({ verdict }) => verdict !== 'ok').map(({ said, rule, source, time }, index) =>
+    `${bnDigits(String(index + 1))}. ${time ? `আমাকে বলা হয়েছে ${said[0]} লাগবে` : `আমার কাছে ${said[0]} চাওয়া হয়েছে`}, কিন্তু ${rule === notFee || rule === offList ? 'এটা' : 'নিয়মে'} ${rule[0]} (${source[0][0]})।`)
   return `বিষয়: নিয়মের বাইরে চাওয়া প্রসঙ্গে\n\nআমি [তারিখ] ${work} জন্য [অফিসের নাম] অফিসে যাই।\n\n${lines.join('\n')}\n\nনিয়মমতো সেবা দেওয়ার, আর এর বাইরে কিছু লাগলে কারণ লিখে জানানোর অনুরোধ করছি।\n\n[নাম]\n[ফোন নম্বর]`
 }
