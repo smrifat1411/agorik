@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } fro
 import { partsOf, progress, rungState, wrongs as allWrongs, type Act, type Case, type Story, type TrackId, type Wrong } from './case'
 import { Line, Mine, Theirs } from './CaseChat'
 import { outcomeText, useDue } from './Cases'
+import Composer from './Composer'
 import { nightDraft } from './draft'
 import { SampleTag } from './Help'
-import { useCopy, useOnline, useSpeech } from './hooks'
+import { useCopy, useOnline } from './hooks'
 import Icon from './Icon'
 import type { icons } from './icons'
 import { acc, grs, grsForm, legalAid, policeHq, trackRungs, type Rung } from './ladder'
@@ -72,8 +73,6 @@ export function firstTurn(found: Case, tracks: TrackId[]) {
 
 export default function NightCase({ found }: { found: Case }) {
   const { t, format, say, day, clock } = useLang()
-  const online = useOnline()
-  const [text, setText] = useState('')
   const [picking, setPicking] = useState(false)
   const [picked, setPicked] = useState<Wrong[]>([])
   const box = useRef<HTMLElement>(null)
@@ -84,7 +83,6 @@ export default function NightCase({ found }: { found: Case }) {
   const now = progress(found)
   const { story } = found
   const tracks = tracksIn(found)
-  const speech = useSpeech(night.example, setText)
   const turn = firstTurn(found, tracks)
 
   useLayoutEffect(() => {
@@ -98,11 +96,7 @@ export default function NightCase({ found }: { found: Case }) {
     if (what === 'solved' || what === 'closed') stopAsking(found)
   }
 
-  function send(event: FormEvent) {
-    event.preventDefault()
-    const said = text.trim()
-    if (!said) return
-    setText('')
+  function send(said: string) {
     if (story) return add('note', said)
     const heard = hear(said)
     tell({ told: said, wrongs: heard })
@@ -313,34 +307,7 @@ export default function NightCase({ found }: { found: Case }) {
         </div>
       </main>
 
-      <form onSubmit={send} className="relative flex shrink-0 items-center gap-2 border-t border-line px-3 py-2">
-        <input
-          name="message"
-          autoComplete="off"
-          enterKeyHint="send"
-          aria-label={story ? words.hint : night.hint}
-          placeholder={speech.listening ? t.home.listening : story ? words.hint : night.hint}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          className="h-12 min-w-0 flex-1 rounded-full bg-surface px-4 outline-none placeholder:text-ink-2 focus:ring-1 focus:ring-ink"
-        />
-        {text.trim() ? (
-          <button aria-label={words.send} className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink text-white"><Icon name="send" /></button>
-        ) : (
-          <button
-            type="button"
-            aria-label={!online ? t.home.micOffline : speech.listening ? t.home.micStop : t.home.mic}
-            aria-pressed={speech.listening}
-            onClick={speech.toggle}
-            className={`flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full ${online ? 'bg-marigold' : 'bg-surface text-ink-2'} ${speech.listening ? 'animate-listen motion-reduce:animate-none motion-reduce:ring-4 motion-reduce:ring-marigold-soft' : ''}`}
-          >
-            <Icon name={online ? 'mic' : 'micOff'} />
-          </button>
-        )}
-        <div role="status" className="absolute right-3 bottom-17 z-10">
-          {speech.offlineNote && <p className="rounded-field bg-ink px-4 py-3 text-14 text-white shadow-lg">{t.home.micNote}</p>}
-        </div>
-      </form>
+      <Composer hint={story ? words.hint : night.hint} example={night.example} onSend={send} />
     </>
   )
 }

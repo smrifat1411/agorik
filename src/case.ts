@@ -56,4 +56,4 @@ export const partsOf = (rungs: { days?: number }[], { rung, sent, closed }: Prog
   )
 
 export const start: Progress = { rung: 0, rated: false }
-export const progress = ({ acts }: Case, track?: TrackId) => acts.filter((act) => act.track === track).reduce(step, start)
+export const progress = ({ acts }: Pick<Case, 'acts'>, track?: TrackId) => acts.filter((act) => act.track === track).reduce(step, start)

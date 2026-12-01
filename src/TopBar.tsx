@@ -2,7 +2,7 @@ import { useOnline } from './hooks'
 import Icon from './Icon'
 import { useLang } from './lang'
 
-export default function TopBar({ title, back }: { title?: string; back?: string }) {
+export default function TopBar({ title, back, danger }: { title?: string; back?: string; danger?: boolean }) {
   const { t } = useLang()
   const online = useOnline()
   const status = online ? t.online : t.offline
@@ -25,11 +25,19 @@ export default function TopBar({ title, back }: { title?: string; back?: string 
           <span className="font-heading text-22 font-bold">Agorik</span>
         </div>
       )}
+      {danger && (
+        <a href="#/emergency" className="ml-auto flex min-h-11 items-center">
+          <span className="flex h-9 items-center gap-2 rounded-full bg-danger pr-4 pl-3 text-14 font-semibold text-white">
+            <Icon name="emergencyOn" size={20} />
+            {t.tabs.emergency}
+          </span>
+        </a>
+      )}
       <span
         role="img"
         aria-label={status}
         title={status}
-        className={`ml-auto flex size-11 shrink-0 items-center justify-center ${online ? 'text-ok' : 'text-ink-2'}`}
+        className={`${danger ? '' : 'ml-auto'} flex size-11 shrink-0 items-center justify-center ${online ? 'text-ok' : 'text-ink-2'}`}
       >
         <Icon name={online ? 'tower' : 'towerOff'} />
       </span>

@@ -3,15 +3,14 @@ import { isOver, news, reference, useBank } from './bank'
 import { outcome, partsOf, progress, type Case } from './case'
 import { SampleTag } from './Help'
 import Icon from './Icon'
-import { ladder, officeOf } from './ladder'
+import { ladder, officeOf, passportRungs } from './ladder'
 import { useLang, type Words } from './lang'
 import { tracksIn } from './night'
 import { useNightStatus, type Status } from './NightCase'
-import { useCases, useNight } from './store'
+import { isOver as isPast, limit } from './passport'
+import { useCases, useNight, usePassport } from './store'
 import { Bar, Source } from './Track'
-import { lastDay } from './workdays'
-
-const passport = { day: 4, limit: 15 }
+import { daysUsed, lastDay } from './workdays'
 
 export const outcomeText = ({ case: text }: Words, found: Case) => (found.situation === 'ill' ? text.outcomesIll : found.service === 'health' ? text.outcomesHealth : text.outcomes)[outcome(found)]
 
@@ -24,7 +23,8 @@ export function useDue() {
 }
 
 export default function Cases() {
-  const { t, format, clock, digits } = useLang()
+  const { t, format, clock, day, digits } = useLang()
+  const dueOn = useDue()
   const bank = useBank()
   const cases = [...useCases(), useNight()].map((found) => ({ found, now: progress(found) }))
   const open = cases.filter(({ now }) => !now.closed).sort((a, b) => b.found.openedAt - a.found.openedAt)
@@ -50,22 +50,43 @@ export default function Cases() {
     />
   )
 
+  const app = usePassport()
+  const got = progress(app)
+  const rung = passportRungs[got.rung]
+  const counting = got.rung === 0 && !got.closed
+  const over = isPast(app.from, Date.now())
+  const asksPassport = counting && over
+  const passportRow = (
+    <Row
+      key="passport"
+      to="passport"
+      title={t.home.passport}
+      office={t.case.passportOffice}
+      source={<Source />}
+      parts={counting && !over ? [daysUsed(app.from, Date.now()) / limit] : partsOf(passportRungs, got)}
+      now={got.closed ? -1 : got.rung}
+      day={counting && !over ? format(t.home.day, { day: daysUsed(app.from, Date.now()), limit }) : undefined}
+      status={
+        got.closed ? { icon: 'check', look: 'text-ok', say: format(t.passport.gotOn, { date: day(got.closedAt!) }) }
+        : asksPassport ? { icon: 'clock', look: 'font-semibold', say: `${t.passport.over} · ${t.passport.askGot}` }
+        : !rung ? { icon: 'clock', look: 'font-semibold', say: t.case.allUsed }
+        : counting && app.told.length > 0 ? { icon: 'board', look: 'text-ink-2', say: t.case.reported }
+        : counting ? { icon: 'clock', look: 'text-ink-2', say: format(t.passport.lastDay, { date: dueOn(app.from, limit) }) }
+        : got.sent && rung.days && Date.now() <= lastDay(got.sent, rung.days).at ? { icon: 'clock', look: 'text-ink-2', say: format(t.case.replyDue, { date: dueOn(got.sent, rung.days) }) }
+        : { icon: 'draft', look: 'font-semibold', say: got.sent ? t.case.replyLate : t.case.nextStep }
+      }
+    />
+  )
+
   return (
     <ul className="flex flex-col gap-3 pb-2">
       {asks && bankRow}
+      {asksPassport && passportRow}
       {open.map(({ found }) => (found.situation === 'ill' ? <NightRow key={found.id} found={found} /> : <CaseRow key={found.id} found={found} />))}
       {!asks && !isOver(bank) && bankRow}
-      <Row
-        to="passport"
-        title={t.home.passport}
-        office={t.case.passportOffice}
-        source={<Source />}
-        parts={[passport.day / passport.limit]}
-        now={0}
-        day={format(t.home.day, passport)}
-        status={{ icon: 'board', look: 'text-ink-2', say: t.case.reported }}
-      />
+      {!asksPassport && !got.closed && passportRow}
       {isOver(bank) && bankRow}
+      {got.closed && passportRow}
       {closed.map(({ found }) => (found.situation === 'ill' ? <NightRow key={found.id} found={found} /> : <CaseRow key={found.id} found={found} />))}
     </ul>
   )

@@ -1,3 +1,4 @@
+import { daysIn, takaIn, wantsPapers } from './check.ts'
 import { acc, grs, grsForm, legalAid } from './ladder.ts'
 import type { Text } from './numbers'
 
@@ -19,9 +20,9 @@ export type Answer = {
 }
 
 export type AnswerId =
-  | 'passport' | 'passportStatus' | 'passportExtra' | 'passportLate'
-  | 'land' | 'landStatus' | 'landPay' | 'landExtra' | 'landLate'
-  | 'otherExtra' | 'otherLate' | 'scam' | 'atm' | 'gd' | 'relief' | 'accident' | 'unknown'
+  | 'passport' | 'passportStatus' | 'passportCheck' | 'passportExtra' | 'passportLate'
+  | 'land' | 'landStatus' | 'landPay' | 'landCheck' | 'landExtra' | 'landLate'
+  | 'otherCheck' | 'otherExtra' | 'otherLate' | 'scam' | 'atm' | 'gd' | 'relief' | 'accident' | 'unknown'
 
 export const call = (label: Text, number: string): Action => ({ label, to: `tel:${number}` })
 export const online = (label: Text, url: string): Action => ({ label, to: url })
@@ -50,6 +51,7 @@ const lateDraft = (work: string, time: string) =>
 
 const guideline: Answer['source'] = [['GRS নির্দেশিকা ২০১৮', 'GRS guideline 2018'], grs, '2026-11-27']
 const dip: Answer['source'] = [['পাসপোর্ট অধিদপ্তর', 'Passport department'], 'https://dip.gov.bd/pages/static-pages/6922e033933eb65569e25f86', '2026-11-27']
+const form: Answer['source'] = [['ই-পাসপোর্ট পোর্টাল, নির্দেশাবলী', 'E-passport portal, instructions'], 'https://www.epassport.gov.bd/instructions/instructions', '2026-12-01']
 const land: Answer['source'] = [['ভূমি মন্ত্রণালয়', 'Ministry of Land'], 'https://mutation.land.gov.bd', '2026-11-27']
 const board = (id = ''): Action => ({ label: ['ভোগান্তিতে জানান', 'Tell everyone in Hassles'], to: `#/board${id && `/${id}`}` })
 
@@ -59,14 +61,14 @@ export const answers: Record<AnswerId, Answer> = {
     title: ['ই-পাসপোর্ট করতে', 'Getting an e-passport'],
     facts: [
       ['cost', ['৪,০২৫ টাকা থেকে', 'From Tk 4,025'], ['৫ বছরের, ৪৮ পাতা, সাধারণ', '5 years, 48 pages, regular']],
-      ['papers', ['এনআইডি বা জন্ম নিবন্ধনের মূল কপি', 'Your NID or birth registration, the original'], ['সাথে টাকা জমার রসিদ (এ-চালান)', 'And the payment receipt (A-Challan)']],
+      ['papers', ['এনআইডির মূল কপি, ১৮-র কম হলে জন্ম নিবন্ধন', 'Your NID, the original; under 18 the birth registration'], ['সাথে আবেদনের কপি আর টাকা জমার রসিদ। সত্যায়ন লাগে না।', 'With the application copy and the payment receipt. Nothing needs attesting.']],
       ['time', ['১৫ কর্মদিবস', '15 working days'], ['ছবি আর আঙুলের ছাপ দেওয়ার দিন থেকে', 'From the day of your photo and fingerprints']],
       ['where', ['আপনার এলাকার পাসপোর্ট অফিস', 'The passport office of your area']],
     ],
     quote: ['পাসপোর্ট অফিস কখনো টাকা জমার লিংক পাঠায় না। লিংক এলে সেটা ভুয়া।', 'The passport office never sends a payment link. If one comes, it is fake.'],
     actions: [online(['অনলাইনে আবেদন করুন', 'Apply online'], 'https://www.epassport.gov.bd'), call16445],
     source: dip,
-    next: ['passportStatus', 'passportExtra', 'passportLate'],
+    next: ['applied', 'passportCheck', 'passportExtra', 'passportLate'],
   },
   passportStatus: {
     title: ['পাসপোর্ট কতদূর হলো', 'How far your passport is'],
@@ -76,16 +78,25 @@ export const answers: Record<AnswerId, Answer> = {
     ],
     actions: [online(['অনলাইনে দেখুন', 'Check online'], 'https://www.epassport.gov.bd/authorization/application-status'), call16445],
     source: dip,
-    next: ['passportLate'],
+    next: ['applied', 'passportLate'],
+  },
+  passportCheck: {
+    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you, and the rule'],
+    facts: [['papers', ['আবেদনের কপি, এনআইডি আর টাকা জমার রসিদ', 'Application copy, NID and payment receipt'], ['১৮-র কম হলে ইংরেজি জন্ম নিবন্ধন। সরকারি চাকরি, তথ্য বদল বা হারানো পাসপোর্ট হলে আরও কাগজ লাগে।', 'Under 18 the English birth registration. Government staff, changed data and lost passports need more.']]],
+    actions: [call16445, board('passport')],
+    steps: passportSteps,
+    draft: extraDraft('ই-পাসপোর্টের'),
+    source: form,
+    next: ['passportExtra', 'passportLate', 'passport'],
   },
   passportExtra: {
     title: ['পাসপোর্টে বাড়তি টাকা চাইলে', 'If they want extra for a passport'],
-    facts: [['cost', ['সরকারি ফি ৪,০২৫ টাকা থেকে', 'The official fee starts at Tk 4,025'], ['টাকা জমা হয় এ-চালানে, রসিদ পাবেন', 'It is paid by A-Challan, with a receipt']]],
+    facts: [['cost', ['সরকারি ফি ৪,০২৫ টাকা থেকে', 'The official fee starts at Tk 4,025'], ['টাকা জমা হয় অনলাইনে বা ব্যাংকে, রসিদ পাবেন', 'You pay it online or at a bank, and get a receipt']]],
     actions: [board('passport'), callAcc],
     steps: passportSteps,
     draft: extraDraft('ই-পাসপোর্টের'),
     source: guideline,
-    next: ['passport', 'passportLate'],
+    next: ['passport', 'passportCheck', 'passportLate'],
   },
   passportLate: {
     title: ['পাসপোর্টের সময় পার হলে', 'If your passport is late'],
@@ -94,7 +105,7 @@ export const answers: Record<AnswerId, Answer> = {
     steps: passportSteps,
     draft: lateDraft('ই-পাসপোর্টের', 'নিয়ম অনুযায়ী ১৫ কর্মদিবসে পাওয়ার কথা, '),
     source: guideline,
-    next: [board('passport'), 'passportExtra'],
+    next: ['applied', 'passportStatus', board('passport')],
   },
   land: {
     title: ['জমির নামজারি করতে', 'Land mutation'],
@@ -123,6 +134,15 @@ export const answers: Record<AnswerId, Answer> = {
     source: land,
     next: ['landExtra'],
   },
+  landCheck: {
+    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you, and the rule'],
+    facts: [['papers', ['সবার এক রকম কাগজ লাগে না', 'Not everyone needs the same papers'], ['কোনটা লাগবে, ১৬১২২-এ ফোন করে মিলিয়ে নিন', 'Call 16122 to check which ones']]],
+    actions: [call16122, board('land')],
+    steps: landSteps,
+    draft: extraDraft('জমির নামজারির'),
+    source: land,
+    next: ['landExtra', 'landLate', 'land'],
+  },
   landExtra: {
     title: ['নামজারিতে বাড়তি টাকা চাইলে', 'If they want extra for a mutation'],
     facts: [['cost', ['সরকারি ফি মোট ১,১৭০ টাকা', 'The official fee is Tk 1,170 in all'], ['আবেদনের সময় ৭০, অনুমোদন হলে ১,১০০', '70 when you apply, 1,100 once approved']]],
@@ -141,6 +161,15 @@ export const answers: Record<AnswerId, Answer> = {
     source: land,
     next: [board('land'), 'landExtra'],
   },
+  otherCheck: {
+    title: ['অফিস যা বলেছে, নিয়মে যা আছে', 'What they told you, and the rule'],
+    plain: ['এই কাজের নিয়ম এখনো আমাদের কাছে নেই। ৩৩৩-এ ফোন করে মিলিয়ে নিন।', 'We do not have the rule for this work yet. Call 333 and check.'],
+    facts: [],
+    actions: [call333, board()],
+    steps: grsSteps,
+    source: guideline,
+    next: ['otherExtra', 'otherLate'],
+  },
   otherExtra: {
     title: ['কেউ ঘুষ বা বাড়তি টাকা চাইলে', 'If someone wants a bribe or extra money'],
     facts: [],
@@ -148,7 +177,7 @@ export const answers: Record<AnswerId, Answer> = {
     steps: grsSteps,
     draft: extraDraft('[কোন কাজ]-এর'),
     source: guideline,
-    next: ['passportExtra', 'landExtra'],
+    next: ['otherLate'],
   },
   otherLate: {
     title: ['অফিস ঘোরালে বা সময় পার হলে', 'If the office sends you back and forth'],
@@ -157,7 +186,7 @@ export const answers: Record<AnswerId, Answer> = {
     steps: grsSteps,
     draft: lateDraft('[কোন কাজ]-এর', ''),
     source: guideline,
-    next: [board(), 'passportLate', 'landLate'],
+    next: [board(), 'otherExtra'],
   },
   scam: {
     title: ['ফোন কেটে দিন', 'Hang up'],
@@ -225,13 +254,16 @@ export const answers: Record<AnswerId, Answer> = {
 
 // What a chip says to open an answer.
 export const chipFor: Record<string, Text> = {
+  applied: ['আবেদন করে ফেলেছি', 'I have applied'],
   passport: ['ফি আর কাগজ', 'Fee and papers'],
   passportStatus: ['কতদূর হলো দেখব', 'See how far it is'],
+  passportCheck: ['অফিস অন্য কথা বলছে', 'They tell me something else'],
   passportExtra: ['বাড়তি টাকা চাইছে', 'They want extra money'],
   passportLate: ['সময় পার হয়ে গেছে', 'It is late'],
   land: ['ফি আর সময়', 'Fee and time'],
   landStatus: ['কতদূর হলো দেখব', 'See how far it is'],
   landPay: ['অনুমোদন হয়েছে, ফি দেব', 'Approved, I will pay'],
+  landCheck: ['অফিস অন্য কথা বলছে', 'They tell me something else'],
   landExtra: ['বাড়তি টাকা চাইছে', 'They want extra money'],
   landLate: ['সময় পার হয়ে গেছে', 'It is late'],
   otherExtra: ['বাড়তি টাকা চাইছে', 'They want extra money'],
@@ -262,7 +294,8 @@ const topics: [RegExp, AnswerId][] = [
   [/পাসপোর্ট|passport/, 'passport'],
   [/নামজারি|নাম জারি|জমি|খতিয়ান|তহসিল|ভূমি|namjari|jomi|land|mutation/, 'land'],
 ]
-const extra = /ঘুষ|বাড়তি|বখশিশ|চাইছে|চাচ্ছে|চেয়েছে|ghush|bribe|extra/
+const extra = /ঘুষ|বাড়তি|বখশিশ|বকশিশ|চাইছে|চাচ্ছে|চেয়েছে|ghush|bribe|extra/
+const money = /টাকা(?! ?জমা)|ঘুষ|খরচ|বখশিশ|বকশিশ|taka|money|bribe|ghush/
 const late = /ঘুরা|ঘোরা|দেরি|আটকে|মাস ধরে|পার হয়|\blate\b|stuck|back and forth/
 
 // Keyboards write য়, ড় and ঢ় in two ways; NFC makes them one.
@@ -270,12 +303,28 @@ const plain = (text: string) => text.trim().toLowerCase().normalize('NFC')
 const normal = (found: RegExp) => new RegExp(found.source.normalize('NFC'))
 const matches = (list: [RegExp, AnswerId][], text: string) => list.filter(([found]) => normal(found).test(text)).map(([, id]) => id)
 
+type Trouble = 'Extra' | 'Late' | 'Check'
+
+// A paper they ask for or a time they name is checked against the rule, unless money is asked for too.
+function troubleIn(text: string): Trouble | undefined {
+  const papers = wantsPapers(text)
+  if (normal(extra).test(text) && (!papers || normal(money).test(text) || takaIn(text))) return 'Extra'
+  if (papers) return 'Check'
+  if (normal(late).test(text)) return 'Late'
+  return daysIn(text) ? 'Check' : undefined
+}
+
 // Keyword matching for the mockup. With a service, or without one when only the trouble is named.
-export function understand(question: string): { ids: AnswerId[]; trouble?: 'Extra' | 'Late' } {
+export function understand(question: string): { ids: AnswerId[]; trouble?: Trouble } {
   const text = plain(question)
   const found = matches(topics, text)
-  const trouble = normal(extra).test(text) ? 'Extra' : normal(late).test(text) ? 'Late' : undefined
-  const ids = found.map((id): AnswerId => (trouble && (id === 'passport' || id === 'land') ? `${id}${trouble}` : id))
+  const trouble = troubleIn(text)
+  const ids = found.map((id): AnswerId => {
+    if (id !== 'passport' && id !== 'land') return id
+    // An amount is checked even when nobody is said to ask for it.
+    const about = trouble ?? (takaIn(text) ? 'Check' : undefined)
+    return about ? `${id}${about}` : id
+  })
   return { ids: ids.slice(0, 3), trouble }
 }
 
@@ -284,11 +333,4 @@ export function routeOf(question: string) {
   const text = plain(question)
   const after = matches(topics, text).some((id) => id === 'gd' || id === 'accident' || id === 'relief')
   return (after ? undefined : dangers.find(([found]) => normal(found).test(text))?.[1]) ?? '#/answer'
-}
-
-// The amount named in the question, beside the only fee that never varies.
-export const landFee = 1170
-export function askedFor(question: string) {
-  const number = plain(question).match(/[\d০-৯][\d০-৯,]{2,}/)?.[0].replace(/,/g, '').replace(/[০-৯]/g, (digit) => String('০১২৩৪৫৬৭৮৯'.indexOf(digit)))
-  return Number(number) > landFee ? Number(number) : undefined
 }

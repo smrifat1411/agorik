@@ -1,8 +1,10 @@
-import { outcome, type Case, type Story, type TrackId, type Wrong } from './case'
-import { datesIn } from './dates'
-import { callsOf, ladder, officeOf, trackRungs } from './ladder'
-import { bribed, moneyIn } from './night'
-import { postOf } from './numbers'
+import { outcome, type Case, type Story, type TrackId, type Wrong } from './case.ts'
+import { datesIn } from './dates.ts'
+import { callsOf, ladder, officeOf, passportRungs, trackRungs } from './ladder.ts'
+import { bribed, moneyIn } from './night.ts'
+import { postOf } from './numbers.ts'
+import { limit, type Passport, type Told } from './passport.ts'
+import { lastDay } from './workdays.ts'
 
 const { date, digits, time } = datesIn('bn')
 
@@ -104,6 +106,40 @@ export function nightDraft(found: Case, track: TrackId, rung: number): string {
     case 1:
       return `${to}\nবিষয়: ${about}, অভিযোগ\n\n${facts} ${before}\n\nঘটনা তদন্ত করে ফল জানানোর অনুরোধ করছি।`
     case 2:
+      return `${to}\nবিষয়: অভিযোগের আপিল\n\n${facts} ${onGrs}, সমাধান পাইনি।\n\nআপিল হিসেবে নিষ্পত্তির অনুরোধ করছি।`
+    default:
+      return `${to}\nবিষয়: আপিলের পরও সমাধান না পাওয়া\n\n${facts} ${onGrs}। আপিলের পরও সমাধান পাইনি।\n\nঅভিযোগ ব্যবস্থাপনা সেলের হস্তক্ষেপ চাই।`
+  }
+}
+
+const taka = new Intl.NumberFormat('bn')
+const toldText: Partial<Record<Told['kind'], (told: Told) => string>> = {
+  money: ({ amount }) => (amount ? `ফাইলের জন্য আরও ${taka.format(amount)} টাকা চাওয়া হয়েছে` : 'ফাইলের জন্য বাড়তি টাকা চাওয়া হয়েছে'),
+  papers: () => 'আমার কাগজ ফেরত দেওয়া হয়েছে',
+  known: () => 'সিরিয়াল না মেনে পরিচিত একজনকে আগে সেবা দেওয়া হয়েছে',
+}
+
+export function passportDraft(found: Passport, rung: number): string {
+  if (found.drafts[rung] !== undefined) return found.drafts[rung]
+
+  const id = found.id ? digits(found.id) : '[আবেদন নম্বর]'
+  const last = date(lastDay(found.from, limit).at)
+  const told = found.told.flatMap((one) => (toldText[one.kind] ? [` ${date(one.at)} অফিসে ${toldText[one.kind]!(one)}।`] : [])).join('')
+  const facts =
+    `আমি ${date(found.from)} নমুনা পাসপোর্ট অফিসে ছবি আর আঙুলের ছাপ দিয়েছি (আবেদন নম্বর ${id})। ` +
+    `পাসপোর্ট অধিদপ্তরের সেবা প্রদান প্রতিশ্রুতি অনুযায়ী ${taka.format(limit)} কর্মদিবসে, অর্থাৎ ${last}-এর মধ্যে পাসপোর্ট পাওয়ার কথা। এখনো পাইনি।${told}`
+
+  const filed = found.acts.filter(({ what }) => what === 'sent')[1]
+  const number = filed && found.acts.find(({ what, at }) => what === 'number' && at > filed.at)?.text
+  const onGrs = `${filed ? date(filed.at) : '[তারিখ]'} GRS-এ অভিযোগ করেছি (ট্র্যাকিং নম্বর ${number ? digits(number) : '[নম্বর]'})`
+
+  const to = `বরাবর: ${passportRungs[rung].to}`
+  switch (rung) {
+    case 1:
+      return `${facts} ফাইল কোথায় আটকে আছে, আর কবে পাব?`
+    case 2:
+      return `${to}\nবিষয়: নির্ধারিত সময়ে ই-পাসপোর্ট না পাওয়া\n\n${facts}\n\nদ্রুত পাসপোর্ট দেওয়ার এবং দেরির কারণ জানানোর অনুরোধ করছি।`
+    case 3:
       return `${to}\nবিষয়: অভিযোগের আপিল\n\n${facts} ${onGrs}, সমাধান পাইনি।\n\nআপিল হিসেবে নিষ্পত্তির অনুরোধ করছি।`
     default:
       return `${to}\nবিষয়: আপিলের পরও সমাধান না পাওয়া\n\n${facts} ${onGrs}। আপিলের পরও সমাধান পাইনি।\n\nঅভিযোগ ব্যবস্থাপনা সেলের হস্তক্ষেপ চাই।`

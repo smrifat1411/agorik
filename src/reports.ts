@@ -11,7 +11,8 @@ export type Proof = (typeof proofs)[number]
 
 export type Report = { office: string; kind: Kind; on: string; amount?: number; proof: Proof; own?: true }
 // No field for a person's name, phone or free text.
-export type Mine = Omit<Report, 'proof' | 'own'> & { state: 'checking' | 'up' }
+// kept: it came from an application kept in Agorik.
+export type Mine = Omit<Report, 'proof' | 'own'> & { state: 'checking' | 'up'; kept?: true }
 
 export type Row = { id: string; n: number; unit: Text; label: Text; note?: Text; how?: Text }
 export type Story = { when: Text; proof: Proof; text: Text; reply?: Text; hours?: number }
@@ -145,7 +146,7 @@ const samples: Report[] = [
 export const least = 3
 
 const all = (mine: Mine[]): Report[] =>
-  [...mine.filter(({ state }) => state === 'up').map(({ office, kind, on, amount }): Report => ({ office, kind, on, amount, proof: 'seen', own: true })), ...samples]
+  [...mine.filter(({ state }) => state === 'up').map(({ office, kind, on, amount, kept }): Report => ({ office, kind, on, amount, proof: kept ? 'application' : 'seen', own: true })), ...samples]
     .sort((a, b) => b.on.localeCompare(a.on))
 
 export const reportsOf = (id: string, mine: Mine[]) => {

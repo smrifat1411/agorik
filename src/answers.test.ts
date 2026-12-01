@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { answers, askedFor, chipFor, routeOf, understand } from './answers.ts'
+import { answers, chipFor, routeOf, understand } from './answers.ts'
 
 test('finds the service and the trouble in one sentence', () => {
   assert.deepEqual(understand('পাসপোর্টে কী কাগজ লাগে?').ids, ['passport'])
@@ -29,15 +29,10 @@ test('danger goes to its numbers, papers for afterwards do not', () => {
   assert.equal(routeOf('শিশু ভাতা'), '#/answer')
 })
 
-test('reads the amount asked for', () => {
-  assert.equal(askedFor('নামজারির জন্য ৫,০০০ টাকা চাইছে'), 5000)
-  assert.equal(askedFor('they want 5000 taka'), 5000)
-  assert.equal(askedFor('৭০ টাকা'), undefined)
-})
-
 test('every answer has a way on, and every chip has its words', () => {
   for (const [id, { actions, next }] of Object.entries(answers)) {
     assert.ok(actions.length > 0, id)
-    for (const to of next) if (typeof to === 'string') assert.ok(chipFor[to], `${id} → ${to}`)
+    const labels = next.map((to) => (typeof to === 'string' ? chipFor[to] : to.label)?.[0])
+    assert.ok(labels.every(Boolean) && new Set(labels).size === labels.length, `${id} → ${labels}`)
   }
 })

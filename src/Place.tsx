@@ -2,35 +2,33 @@ import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import { useLang } from './lang'
 import { places } from './numbers'
-import { area } from './store'
+import { area, fix } from './store'
 
-export default function Place({ first }: { first?: boolean }) {
+export default function Place({ back }: { back: string }) {
   const { t, say } = useLang()
   const [locating, setLocating] = useState(false)
 
   function choose(id: string) {
     area.set(id)
-    if (!first) location.hash = '#/emergency'
+    location.hash = back
   }
 
   // Sample location for the mockup.
   useEffect(() => {
     if (!locating) return
-    const timer = setTimeout(() => choose(places[0].id), 1400)
+    const timer = setTimeout(() => {
+      fix.set({ id: places[0].id, at: Date.now() })
+      choose(places[0].id)
+    }, 1400)
     return () => clearTimeout(timer)
   })
 
   return (
-    <div className={`flex flex-col gap-4 ${first ? 'min-h-full justify-center' : ''}`}>
-      {first && (
-        <div>
-          <h1 className="font-heading text-28 font-bold">{t.place.heading}</h1>
-          <p className="mt-2 text-ink-2">{t.place.why}</p>
-        </div>
-      )}
+    <div className="flex flex-col gap-4">
       <button
         type="button"
         disabled={locating}
+        aria-label={locating ? t.place.locating : t.place.locate}
         onClick={() => setLocating(true)}
         className="flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-field bg-ink px-4 font-semibold text-white disabled:cursor-default disabled:bg-surface disabled:text-ink"
       >
@@ -52,11 +50,6 @@ export default function Place({ first }: { first?: boolean }) {
           ))}
         </ul>
       </div>
-      {first && (
-        <button type="button" onClick={() => choose('later')} className="min-h-12 cursor-pointer rounded-field font-semibold">
-          {t.place.later}
-        </button>
-      )}
     </div>
   )
 }

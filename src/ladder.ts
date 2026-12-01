@@ -57,6 +57,15 @@ const rungsOf = ([post, grievance]: [Post, Post]): Rung[] => [
   { name: ['মন্ত্রিপরিষদ বিভাগের অভিযোগ সেল', 'Cabinet Division complaint cell'], to: 'অভিযোগ ব্যবস্থাপনা সেল, মন্ত্রিপরিষদ বিভাগ', days: 60 },
 ]
 
+// The office's own days come first, then the steps of a complaint.
+export const passportRungs: Rung[] = [
+  { name: ['পাসপোর্ট পাওয়ার কথা', 'The passport is due'], to: '', days: 15 },
+  ...rungsOf([
+    { name: ['পাসপোর্টের কল সেন্টার, ১৬৪৪৫', 'Passport call centre, 16445'], to: '' },
+    { name: ['পাসপোর্টের অভিযোগ কর্মকর্তা', 'Passport grievance officer'], to: 'অভিযোগ নিষ্পত্তি কর্মকর্তা, ইমিগ্রেশন ও পাসপোর্ট অধিদপ্তর' },
+  ]),
+]
+
 export const trackRungs = (wait: Pick<Waiting, 'log'>, id: TrackId) => rungsOf(id === 'thana' ? policePosts(wait) : hospitalPosts)
 
 export function ladder(wait: Waiting): { rungs: Rung[]; source: Text; url: string } {

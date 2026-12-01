@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import type { Mine } from './reports'
 import { filed, type Case } from './case'
+import type { Fix } from './danger'
 import { freshNight, sampleId } from './night'
 import { places } from './numbers'
+import { freshPassport, reportsIn } from './passport'
 import { without, type Waits } from './waiting'
 
 export function kept<T>(key: string, empty: T) {
@@ -33,9 +35,12 @@ export const cases = kept<Case[]>('emergencyCases', [])
 // The sample case, beside the citizen's own.
 export const night = kept<Case>('sampleNight', freshNight())
 export const replayNight = () => night.set(freshNight(Date.now(), true))
+export const passport = kept('samplePassport', freshPassport())
 export const reports = kept<Mine[]>('boardReports', [])
 // An area id, 'later' when the citizen skipped it, null before the first answer.
 export const area = kept<string | null>('area', null)
+// The last location, kept until a newer one comes. A hand-picked area is not one.
+export const fix = kept<Fix | null>('fix', null)
 
 // An open case follows its waiting line.
 export function follow(next: Waits, situation: string) {
@@ -57,9 +62,13 @@ export function stopAsking({ id, situation }: Case) {
 export const useCases = () => useSyncExternalStore(cases.subscribe, cases.get)
 export const useNight = () => useSyncExternalStore(night.subscribe, night.get)
 export const useWaits = () => useSyncExternalStore(waits.subscribe, waits.get)
-export const useReports = () => useSyncExternalStore(reports.subscribe, reports.get)
+export const usePassport = () => useSyncExternalStore(passport.subscribe, passport.get)
+// The citizen's own reports, those of a kept application too.
+export const useReports = () => [...reportsIn(usePassport()), ...useSyncExternalStore(reports.subscribe, reports.get)]
+export const useFix = () => useSyncExternalStore(fix.subscribe, fix.get)
 export const useArea = () => useSyncExternalStore(area.subscribe, area.get)
 export const usePlace = () => {
   const id = useArea()
-  return places.find((place) => place.id === id)
+  const last = useFix()?.id
+  return places.find((place) => place.id === id) ?? places.find((place) => place.id === last)
 }

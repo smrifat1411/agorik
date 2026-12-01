@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { localNumber, whereAmI } from './danger'
 import { useOnline } from './hooks'
 import { Contacts, Nearby, NearbyLink, SampleTag } from './Help'
 import Icon from './Icon'
@@ -8,7 +9,7 @@ import { national, sources, wallets, type Phone } from './numbers'
 import NumberLine from './NumberLine'
 import Siren from './Siren'
 import { order, pages, quiet, situations, type SituationId } from './situations'
-import { follow, usePlace, useWaits, waits as store } from './store'
+import { follow, useFix, usePlace, useWaits, waits as store } from './store'
 import WaitingLine from './WaitingLine'
 import { called, calledBeforeNo, notReached } from './waiting'
 
@@ -28,9 +29,10 @@ const fareSource = [
 const asks = { fire: 'relief', road: 'compensation', disaster: 'disasterRelief', child: 'gdDraft' } as const
 
 export default function Emergency({ path, onAsk }: { path: string; onAsk: (question: string) => void }) {
-  const { t, format, say, digits, day } = useLang()
+  const { t, format, say, digits, day, ago } = useLang()
   const online = useOnline()
   const place = usePlace()
+  const here = whereAmI(useFix(), place)
   const waits = useWaits()
   const [asking, setAsking] = useState('')
   const [failed, setFailed] = useState<string[]>([])
@@ -239,7 +241,7 @@ export default function Emergency({ path, onAsk }: { path: string; onAsk: (quest
             {onlineLine(text.onlineGd, onlineGd, 'gd')}
           </>
         )}
-        {name === 'hazard' && place && (
+        {name === 'hazard' && here.place && (
           <>
             <button type="button" aria-expanded={box} onClick={() => setBox(!box)} className={`${chip} cursor-pointer`}>
               <Icon name="place" size={20} />
@@ -247,9 +249,13 @@ export default function Emergency({ path, onAsk }: { path: string; onAsk: (quest
             </button>
             {box && (
               <div className="flex flex-col rounded-card bg-surface px-4 py-3 text-14">
-                <strong className="flex items-center gap-2 font-semibold">{say(place.name)}<SampleTag /></strong>
-                <span>{digits(place.at.replace(',', ', '))}</span>
-                <span className="text-ink-2">{text.fixAge}</span>
+                <strong className="flex items-center gap-2 font-semibold">{say(here.place.name)}<SampleTag /></strong>
+                {here.at && (
+                  <>
+                    <span>{digits(here.place.at.replace(',', ', '))}</span>
+                    <span className="text-ink-2">{format(text.fixAge, { age: ago(here.at) })}</span>
+                  </>
+                )}
               </div>
             )}
           </>
@@ -300,15 +306,17 @@ export default function Emergency({ path, onAsk }: { path: string; onAsk: (quest
 type Line = (phone: Phone, situation: string, look: 'outlined') => ReactNode
 
 function HelpPage({ nearby, sub, line }: { nearby: boolean; sub?: string; line: Line }) {
-  const place = usePlace()
-  const local = place?.thana[0]
+  const { t } = useLang()
+  const { place } = whereAmI(useFix(), usePlace())
+  const local = localNumber(place, useWaits())
   // A nearby phone is never certain, so 999 is beside it there.
-  const phones = [...(nearby || !local ? [national.emergency999] : []), ...(local ? [local] : [])]
+  const phones = nearby && local !== national.emergency999 ? [national.emergency999, local] : [local]
 
   return (
     <div className="flex flex-col gap-3 pb-2">
       {nearby ? <Nearby receiving={sub === 'phone'} /> : <Contacts editing={sub === 'contacts'} />}
       <div className={dangerBox}>
+        {!place && <a href="#/place/help" className={chip}><Icon name="place" size={20} />{t.emergency.choosePlace}</a>}
         {phones.map((phone) => <div key={phone.id} className="rounded-field bg-white py-3 pr-2 pl-3">{line(phone, 'help', 'outlined')}</div>)}
       </div>
     </div>

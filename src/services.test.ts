@@ -12,7 +12,8 @@ test('every row opens a page or a card with a way on and a source', () => {
     if (to) continue
     const { actions, next, source } = answerOf(id)
     assert.ok(actions.length > 0 && source, id)
-    for (const step of next) if (typeof step === 'string') assert.ok(chipFor[step] && answerOf(step), `${id} → ${step}`)
+    // applied opens a form, not a card.
+    for (const step of next) if (typeof step === 'string' && step !== 'applied') assert.ok(chipFor[step] && answerOf(step), `${id} → ${step}`)
   }
 })
 

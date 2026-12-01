@@ -8,7 +8,7 @@ import { useLang } from './lang'
 import { Sheet } from './Modal'
 import { reports as store, useReports } from './store'
 import { Source } from './Track'
-import { chip, filled, outlined } from './ui'
+import { chip, chosen, filled, outlined } from './ui'
 
 // One colour for each kind of wrong, the same in the list and in the office's figures.
 const look: Record<Kind, [icon: keyof typeof icons, tile: string]> = {
@@ -85,8 +85,8 @@ export default function Board({ office }: { office?: Office }) {
   const online = useOnline()
   const mine = useReports()
   const [open, setOpen] = useState<'report' | 'how'>()
-  const waiting = mine.some(({ state }) => state === 'checking')
-  const left = offices.filter(({ id }) => !mine.some((report) => report.office === id))
+  const waiting = mine.some(({ state, kept }) => state === 'checking' && !kept)
+  const left = offices.filter(({ id }) => !mine.some((report) => report.office === id && !report.kept))
   const reported = office ? !left.includes(office) : left.length === 0
 
   // Sample check on a timer, while the phone is online. No person and no server is asked.
@@ -94,7 +94,7 @@ export default function Board({ office }: { office?: Office }) {
     if (!online || !waiting) return
     const timer = setTimeout(() => store.set(store.get().map((report) => ({ ...report, state: 'up' }))), 6000)
     return () => clearTimeout(timer)
-  }, [online, waiting, mine])
+  }, [online, waiting])
 
   return (
     <div className="flex min-h-full flex-col gap-4">
@@ -102,7 +102,7 @@ export default function Board({ office }: { office?: Office }) {
       <p className="mt-auto text-12 text-ink-2">{t.board.notAcc}</p>
       <div className="sticky -bottom-2 -mx-4 bg-white px-4 py-2">
         {reported
-          ? <button type="button" onClick={() => store.set(office ? mine.filter((report) => report.office !== office.id) : [])} className={outlined}>{t.board.again}</button>
+          ? <button type="button" onClick={() => store.set(office ? store.get().filter((report) => report.office !== office.id) : [])} className={outlined}>{t.board.again}</button>
           : <button type="button" onClick={() => setOpen('report')} className={filled}>{office ? t.board.same : t.board.report}</button>}
       </div>
       {open === 'report' && <ReportSheet office={office} onClose={() => setOpen(undefined)} />}
@@ -302,8 +302,8 @@ function Ledger({ reports, office, onHow }: { reports: Report[]; office?: Office
         </>
       )}
       <ul aria-live="polite" className="flex flex-col divide-y divide-line">
-        {held.map((report) => (
-          <ReportRow key={report.office} report={report} own meta={meta(report)} href={href(report)}>
+        {held.map((report, index) => (
+          <ReportRow key={`held${index}`} report={report} own meta={meta(report)} href={href(report)}>
             <Tip text={words.checkingText} className="-my-3">
               <span className="flex items-center gap-1 rounded-tag bg-marigold-soft px-2 py-0.5 text-12 font-semibold"><Icon name="clock" size={16} />{online ? words.checking : words.waitsNet}</span>
             </Tip>
@@ -373,7 +373,7 @@ function ReportSheet({ office: from, onClose }: { office?: Office; onClose: () =
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!office || !kind) return
-    store.set([{ office: office.id, kind, on, amount: kind === 'money' ? amountIn(amount) : undefined, state: 'checking' }, ...mine])
+    store.set([{ office: office.id, kind, on, amount: kind === 'money' ? amountIn(amount) : undefined, state: 'checking' }, ...store.get()])
     onClose()
   }
 
@@ -384,7 +384,7 @@ function ReportSheet({ office: from, onClose }: { office?: Office; onClose: () =
           <div role="group" aria-label={words.which} className="flex flex-col gap-2">
             <span className="text-14 font-semibold">{words.which}</span>
             <div className="flex flex-wrap gap-2">
-              {offices.filter(({ id }) => !mine.some((report) => report.office === id)).map((found) => (
+              {offices.filter(({ id }) => !mine.some((report) => report.office === id && !report.kept)).map((found) => (
                 <button key={found.id} type="button" aria-pressed={office === found} onClick={() => { setOffice(found); setKind(undefined) }} className={office === found ? chosen : chip}>{say(found.name)}</button>
               ))}
             </div>
@@ -416,5 +416,3 @@ function ReportSheet({ office: from, onClose }: { office?: Office; onClose: () =
     </Sheet>
   )
 }
-
-const chosen = 'min-h-11 cursor-pointer rounded-full border border-ink bg-ink px-4 text-14 text-white'

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { localNumber, whereAmI } from './danger'
 import { useOnline } from './hooks'
 import Icon from './Icon'
 import { useLang } from './lang'
 import Modal from './Modal'
-import { national } from './numbers'
-import { usePlace } from './store'
+import { places } from './numbers'
+import { fix as fixes, useFix, usePlace, useWaits } from './store'
 
 const button = 'flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-field px-3 text-14 font-semibold'
 const heading = 'flex items-center gap-2 font-heading text-18 font-bold'
@@ -15,18 +16,37 @@ export function SampleTag() {
 }
 
 export function useDangerText() {
-  const { t, format, say, clock } = useLang()
-  const place = usePlace()
-  const phone = place?.thana[0] ?? national.emergency999
-  const where = place && format(t.help.place, { name: say(place.name) })
-  const link = place && format(t.help.location, { url: `https://www.google.com/maps/search/?api=1&query=${place.at}` })
+  const { t, format, say, clock, ago } = useLang()
+  const online = useOnline()
+  const fix = useFix()
+  const picked = usePlace()
+  const waits = useWaits()
+  const { place, at } = whereAmI(fix, picked)
+  const [locating, setLocating] = useState(online)
+
+  // The message opens with the last location at once; a newer one replaces it when it comes. Sample location for the mockup.
+  useEffect(() => {
+    setLocating(online)
+    if (!online) return
+    const timer = setTimeout(() => {
+      fixes.set({ id: (fixes.get() ?? picked ?? places[0]).id, at: Date.now() })
+      setLocating(false)
+    }, 1400)
+    return () => clearTimeout(timer)
+  }, [online])
+
+  const phone = localNumber(place, waits)
+  const where = place && format(at ? t.help.place : t.help.area, { name: say(place.name) })
+  const link = place && at !== undefined && format(t.help.location, { age: ago(at), url: `https://www.google.com/maps/search/?api=1&query=${place.at}` })
   const who = `${say(phone.name)}: ${phone.number}`
   const time = format(t.help.time, { time: clock(Date.now()) })
-  const lines = (...all: (string | undefined)[]) => all.filter(Boolean).join('\n')
+  const lines = (...all: (string | false | undefined)[]) => all.filter(Boolean).join('\n')
 
   return {
     sms: lines(t.help.draft, where, link, who, time),
     nearby: lines(t.help.nearbyMessage, where, who, time),
+    locating,
+    placed: !!place,
   }
 }
 
@@ -46,7 +66,7 @@ export function NearbyLink({ outlined }: { outlined?: boolean }) {
 export function Contacts({ editing }: { editing: boolean }) {
   const { t, format } = useLang()
   const online = useOnline()
-  const { sms } = useDangerText()
+  const { sms, locating, placed } = useDangerText()
   const names = t.help.contacts
   const [people, setPeople] = useState([0, 1])
   const [opened, setOpened] = useState<number[]>([])
@@ -174,6 +194,9 @@ export function Contacts({ editing }: { editing: boolean }) {
               <SampleTag />
             </header>
             <p className="mt-3 self-center rounded-tag bg-surface px-3 py-0.5 text-12 text-ink-2">{t.help.smsApp}</p>
+            <div role="status" className="mt-2 self-center text-12 text-ink-2">
+              {locating ? t.place.locating : !placed && <a href="#/place/help" className="flex min-h-11 items-center text-14 font-semibold text-ink underline underline-offset-3">{t.emergency.choosePlace}</a>}
+            </div>
             <div className="mt-auto flex items-end gap-2 px-3 pt-3 pb-4">
               <p aria-label={t.help.message} className="min-w-0 flex-1 rounded-sheet bg-[#eef1f8] px-4 py-3 text-14 wrap-anywhere whitespace-pre-wrap">{sms}</p>
               <button type="button" aria-label={t.help.send} onClick={close} className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#2f5bd3] text-white">

@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { partsOf, progress, rungState, start, step, type Act, type Case } from './case'
 import { useDue } from './Cases'
+import Composer from './Composer'
 import { draft } from './draft'
+import { Filed, useLimit } from './Filed'
 import { SampleTag } from './Help'
-import { useCopy, useOnline, useSpeech } from './hooks'
+import { useCopy, useOnline } from './hooks'
 import Icon from './Icon'
 import type { icons } from './icons'
 import { grs, grsForm, ladder, legalAid, officeOf, type Rung } from './ladder'
@@ -35,11 +37,8 @@ export function Line({ icon, who, when, children }: { icon: keyof typeof icons; 
 export default function CaseChat({ found }: { found: Case }) {
   const { t, format, say, digits, day, clock } = useLang()
   const dueOn = useDue()
+  const limitOf = useLimit()
   const online = useOnline()
-  const [text, setText] = useState('')
-  const [number, setNumber] = useState('')
-  const [editing, setEditing] = useState(false)
-  const [looked, setLooked] = useState(false)
   const [whole, setWhole] = useState(false)
   const { copy, last: copied } = useCopy()
   const box = useRef<HTMLElement>(null)
@@ -50,7 +49,6 @@ export default function CaseChat({ found }: { found: Case }) {
   const { rungs, source, url } = ladder(found)
   const rung: Rung | undefined = rungs[now.rung]
   const office = say(officeOf(found))
-  const speech = useSpeech(words.example, setText)
   const due = rung?.days && now.sent ? lastDay(now.sent, rung.days).at : undefined
 
   useLayoutEffect(() => {
@@ -62,27 +60,9 @@ export default function CaseChat({ found }: { found: Case }) {
     if (what === 'solved' || what === 'closed') stopAsking(found)
   }
 
-  function send(event: FormEvent) {
-    event.preventDefault()
-    if (!text.trim()) return
-    add('note', text.trim())
-    setText('')
-  }
-
-  function saveNumber(event: FormEvent) {
-    event.preventDefault()
-    if (!number.trim()) return
-    add('number', number.trim())
-    setNumber('')
-    setEditing(false)
-  }
-
-
   const limit = ({ days }: Rung) =>
     !days ? (found.service === 'fire' ? `${words.inCharge} · ${words.noTime}` : words.inCharge)
-    : days === 30 ? `${format(words.workdays, { n: days })}, ${format(words.ifProbed, { n: 40 })}`
-    : days === 20 ? `${format(words.workdays, { n: days })} · ${words.grsPicks}`
-    : format(words.workdays, { n: days })
+    : limitOf(days)
 
   const copyLabel = (key: number, idle = words.copy) => <span aria-live="polite">{copied?.key !== key ? idle : copied.ok ? words.copied : words.copyFailed}</span>
 
@@ -230,51 +210,7 @@ export default function CaseChat({ found }: { found: Case }) {
     </section>
   )
 
-  const status = rung && rung.days && now.sent && (
-    <section ref={live} className={card}>
-      <Source />
-      {now.number && !editing ? (
-        <div className="flex items-center gap-2 text-14">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-12 text-ink-2">{words.number}</span>
-            <strong className="truncate font-heading text-18 font-bold">{digits(now.number)}</strong>
-          </span>
-          <button type="button" onClick={() => copy(now.number ?? '', -1)} className={chip}>{copyLabel(-1, words.copyNumber)}</button>
-          <button type="button" onClick={() => setEditing(true)} className={chip}>{t.emergency.change}</button>
-        </div>
-      ) : (
-        <form onSubmit={saveNumber} className="flex flex-col gap-1">
-          <label htmlFor="tracking" className="text-14 font-semibold">{words.number}</label>
-          <div className="flex gap-2">
-            <input id="tracking" name="tracking" autoComplete="off" value={number} onChange={(event) => setNumber(event.target.value)} placeholder={words.numberHint} className="h-12 min-w-0 flex-1 rounded-field border border-field px-3 placeholder:text-ink-2" />
-            <button className={`${small} px-4`}>{words.save}</button>
-          </div>
-        </form>
-      )}
-      <DayBar used={used} limit={rung.days} filed={now.sent} />
-      {now.seen && (
-        <p className="flex items-baseline justify-between gap-2 text-14">
-          <strong className="font-semibold">{words.statuses[now.seen.text as keyof typeof words.statuses]}</strong>
-          <span className="text-12 text-ink-2">{format(words.seenAt, { time: clock(now.seen.at) })}</span>
-        </p>
-      )}
-      {looked ? (
-        <div className="flex flex-col gap-2" aria-live="polite">
-          <p className="text-14 font-semibold">{words.askSeen}</p>
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(words.statuses) as (keyof typeof words.statuses)[]).map((name) => (
-              <button key={name} type="button" onClick={() => { add('seen', name); setLooked(false) }} className={chip}>{words.statuses[name]}</button>
-            ))}
-          </div>
-        </div>
-      ) : online ? (
-        <a href={grsForm} target="_blank" rel="noreferrer" onClick={() => setLooked(true)} className={filled}>{words.look}</a>
-      ) : (
-        <button type="button" disabled className={`${button} cursor-default bg-surface text-ink-2`}>{words.look} · {words.needsInternet}</button>
-      )}
-      <p className="text-12 text-ink-2">{words.lookNeeds}</p>
-    </section>
-  )
+  const status = rung?.days && now.sent && <Filed ref={live} rung={{ ...rung, days: rung.days }} sent={now.sent} now={now} add={add} />
 
   const answers = (
     <>
@@ -355,34 +291,7 @@ export default function CaseChat({ found }: { found: Case }) {
         {pending}
       </main>
 
-      <form onSubmit={send} className="relative flex shrink-0 items-center gap-2 border-t border-line px-3 py-2">
-        <input
-          name="message"
-          autoComplete="off"
-          enterKeyHint="send"
-          aria-label={words.hint}
-          placeholder={speech.listening ? t.home.listening : words.hint}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          className="h-12 min-w-0 flex-1 rounded-full bg-surface px-4 outline-none placeholder:text-ink-2 focus:ring-1 focus:ring-ink"
-        />
-        {text.trim() ? (
-          <button aria-label={words.send} className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-ink text-white"><Icon name="send" /></button>
-        ) : (
-          <button
-            type="button"
-            aria-label={!online ? t.home.micOffline : speech.listening ? t.home.micStop : t.home.mic}
-            aria-pressed={speech.listening}
-            onClick={speech.toggle}
-            className={`flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full ${online ? 'bg-marigold' : 'bg-surface text-ink-2'} ${speech.listening ? 'animate-listen motion-reduce:animate-none motion-reduce:ring-4 motion-reduce:ring-marigold-soft' : ''}`}
-          >
-            <Icon name={online ? 'mic' : 'micOff'} />
-          </button>
-        )}
-        <div role="status" className="absolute right-3 bottom-17 z-10">
-          {speech.offlineNote && <p className="rounded-field bg-ink px-4 py-3 text-14 text-white shadow-lg">{t.home.micNote}</p>}
-        </div>
-      </form>
+      <Composer hint={words.hint} example={words.example} onSend={(text) => add('note', text)} />
 
       {whole && (
         <Sheet title={t.track.title} onClose={() => setWhole(false)}>
