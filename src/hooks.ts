@@ -40,15 +40,22 @@ export function useSpeech(said: string, onText: (text: string) => void) {
   const online = useOnline()
   const [listening, setListening] = useState(false)
   const [offlineNote, setOfflineNote] = useState(false)
+  // The last words it heard, so the screen can ask for a look before sending.
+  const [heard, setHeard] = useState('')
 
   useEffect(() => {
     if (!listening) return
     if (!online) return setListening(false)
-    const timer = setTimeout(() => {
-      setListening(false)
-      onText(said)
-    }, 2400)
-    return () => clearTimeout(timer)
+    const words = said.split(' ')
+    let n = 0
+    const timer = setInterval(() => {
+      n += 1
+      const text = words.slice(0, n).join(' ')
+      onText(text)
+      setHeard(text)
+      if (n === words.length) setListening(false)
+    }, Math.min(420, 4000 / words.length))
+    return () => clearInterval(timer)
   }, [listening, online, said])
 
   useEffect(() => {
@@ -63,5 +70,5 @@ export function useSpeech(said: string, onText: (text: string) => void) {
     setListening(!listening)
   }
 
-  return { listening, offlineNote, toggle, stop: () => setListening(false) }
+  return { listening, offlineNote, heard, toggle, stop: () => setListening(false) }
 }

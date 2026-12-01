@@ -46,7 +46,7 @@ export const offices: Office[] = [
     kinds: ['money', 'papers', 'late', 'known'],
     rate: { n: 33, before: 41, text: ['জন ভোগান্তিতে, প্রতি ১০০ জনে', 'in 100 people met a hassle'] },
     sub: ['১৪৭টি বন্ধ আবেদন থেকে', 'From 147 closed applications'],
-    good: ['৯৮ জন বাড়তি টাকা ছাড়া সময়মতো পেয়েছেন', '98 were served on time, without extra money'],
+    good: ['৯৮ জন বাড়তি টাকা ছাড়া সময়মতো পেয়েছেন', '98 served on time, no extra money'],
     rows: [
       { id: 'money', n: 27, unit: people, label: ['বাড়তি টাকা চেয়েছে', 'Asked for extra money'], note: ['নাগরিকের জানানো · এসডিজি ১৬.৫.১', 'Told by citizens · SDG 16.5.1'] },
       { id: 'late', n: 32, unit: people, label: ['দেরি হয়েছে', 'Delayed'], how: ['গড়ে ৬ কর্মদিবস বেশি · আবেদনের তারিখ থেকে গোনা', '6 working days late on average · counted from the dates'] },
