@@ -147,7 +147,7 @@
       ],
       "gdDraft": [
         "GD draft",
-        "I cannot find my daughter at the fair"
+        "I will write a GD for a lost child"
       ]
     },
     "fare": {
@@ -205,7 +205,7 @@
     "late": "Late",
     "good": "Thank you. Added as a good experience.",
     "caseOpen": "A case is open, in Applications",
-    "unverified": "Added to Hassles, not verified",
+    "unverified": "Reported to Hassles; we read it before it goes up",
     "complain": "Start a complaint",
     "seeCase": "See the case",
     "logCall": "called {name}",
@@ -322,8 +322,8 @@
       "ill": "Still cannot leave"
     },
     "openedNow": "Case opened",
-    "onBoard": "Added to the hassle record: {office}",
-    "unverified": "Not verified",
+    "onBoard": "Reported to Hassles: {office}",
+    "unverified": "We read it before it goes up · not verified",
     "stays": "The case stays open. You can keep reporting, step by step, until it is solved. Only you can close it.",
     "inCharge": "The office in charge",
     "noTime": "the charter gives no time",
@@ -394,7 +394,7 @@
         "hospital": "Hospital"
       },
       "acc": "ACC 106",
-      "count": "Added to the hassle record: {office} · {n} people this month",
+      "count": "Reported to Hassles: {office} · {n} people this month",
       "tell": "Tell or write what happened, in your own words",
       "later": "If the patient is in hospital you can report later; it all stays on this phone.",
       "example": "They told us to take my father to the divisional hospital. We asked for the government ambulance and did not get it. We hired one outside and some men blocked it at the gate. They also took 200 taka for the trolley.",
@@ -445,6 +445,99 @@
       "patientNote": "On GRS a parent, husband or wife, or child of the patient can file.",
       "share": "Share"
     }
+  },
+  "board": {
+    "recent": "Everyone’s reports",
+    "byOffice": "By office",
+    "here": "Reports about this office",
+    "how": "How does a report get here?",
+    "steps": [
+      { "title": "No one can be named", "text": "Office, service, what happened, date and money: only these fields. There is no field for a person’s name. A story that names someone does not go up." },
+      { "title": "Matched in a record, it goes up at once", "text": "With an application kept in Agorik, or in a joined office’s own record." },
+      { "title": "If it matches nothing, we read it first", "text": "Sent out of a quarrel, repeated by one person or the same event twice: it does not go up, and the reason is told. If it goes up it still says “not verified”." },
+      { "title": "An office cannot remove it", "text": "It can reply, and a joined office can match it in its own record. It cannot remove or change it." }
+    ],
+    "howNote": "Sample. The check shown now runs on a timer; the real one is built 11–20 December.",
+    "kinds": {
+      "money": "Asked for extra money",
+      "papers": "Sent back over papers",
+      "late": "Delayed",
+      "known": "Served someone they know first",
+      "reject": "Rejected without a reason",
+      "flate": "Came late",
+      "never": "Never came"
+    },
+    "proofs": {
+      "seen": "Read by Agorik · not verified",
+      "application": "Matched to an application",
+      "record": "Matched in the office’s record"
+    },
+    "proofText": {
+      "seen": "The citizen’s own report. It matched no record; a person at Agorik read it before it went up.",
+      "application": "Matched to the number and date of an application kept in Agorik.",
+      "record": "The joined office’s system holds the same application and the citizen confirmed the outcome."
+    },
+    "few": "Not enough data yet",
+    "fewWhy": "This office’s own figures show from 3 reports. For now they are counted in Dhaka district.",
+    "allRows": "All figures",
+    "allReports": "All reports",
+    "less": "Show less",
+    "stories": "What others reported",
+    "one": "An applicant",
+    "reply": "Office’s reply · in {n} hours",
+    "noReply": "No reply in 48 hours",
+    "made": "Sample: the office, the stories and the replies are made up",
+    "notAcc": "Agorik is not the ACC or an official complaint system. No one is named.",
+    "report": "Report a hassle",
+    "same": "It happened to me too",
+    "which": "Which office?",
+    "what": "What happened?",
+    "when": "When?",
+    "amount": "How much did they ask?",
+    "note": "Your name and phone are not sent. If it matches no record, we read it first and then it goes up.",
+    "noteLive": "Your name and phone are not sent. If it is not in the office’s record, we read it first and then it goes up.",
+    "submit": "Submit",
+    "taka": "Tk {n}",
+    "again": "See the sample from the start",
+    "count": "{n} reports",
+    "all": "All",
+    "filter": "Which reports to show",
+    "about": "About this",
+    "short": {"record": "Office match", "application": "Case match", "seen": "Not verified"},
+    "before": "was {n}",
+    "trend": "It was {before} in the 3 months before, now {now}",
+    "join": {"live": "Live · joined Agorik", "page": "Took its page · replies in 48 h", "none": "Office has not joined yet"},
+    "joinText": {"live": "A new report goes to the office first. It has 48 hours to reply.", "page": "The office took its page and can reply. Its system is not connected yet.", "none": "Once it joins it can reply and match reports in its own record."},
+    "mine": "Yours",
+    "checking": "Being read",
+    "waitsNet": "Goes when online",
+    "checkingText": "It matched no record, so we read it first. Until then it is not on the page and not counted."
+  },
+  "answer": {
+    "which": {"Extra": "Let us check the official fee first. For which work?", "Late": "Let us see when it is due. Which work?"},
+    "service": "Which one do you need?",
+    "none": "Not this",
+    "empty": "What do you need to know?",
+    "hint": "Type more",
+    "send": "Send",
+    "asked": "They ask you for",
+    "official": "Official fee",
+    "needNet": "{name}, needs internet",
+    "facts": {
+      "cost": "Cost",
+      "papers": "Papers",
+      "time": "Time",
+      "where": "Where",
+      "then": "Then",
+      "get": "You get",
+      "need": "You need"
+    },
+    "steps": "Whom to go to, and then whom",
+    "places": "What each one is for",
+    "draft": "The complaint is already written",
+    "gdDraft": "The GD is already written",
+    "fill": "Fill the [ ] parts and send it",
+    "note": "Sample answer. The AI that understands speech comes 11–20 December."
   },
   "unbuilt": "This page is being built",
   "track": {

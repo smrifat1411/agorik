@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { Mine } from './reports'
 import { filed, type Case } from './case'
 import { freshNight, sampleId } from './night'
 import { places } from './numbers'
@@ -32,6 +33,7 @@ export const cases = kept<Case[]>('emergencyCases', [])
 // The sample case, beside the citizen's own.
 export const night = kept<Case>('sampleNight', freshNight())
 export const replayNight = () => night.set(freshNight(Date.now(), true))
+export const reports = kept<Mine[]>('boardReports', [])
 // An area id, 'later' when the citizen skipped it, null before the first answer.
 export const area = kept<string | null>('area', null)
 
@@ -55,6 +57,7 @@ export function stopAsking({ id, situation }: Case) {
 export const useCases = () => useSyncExternalStore(cases.subscribe, cases.get)
 export const useNight = () => useSyncExternalStore(night.subscribe, night.get)
 export const useWaits = () => useSyncExternalStore(waits.subscribe, waits.get)
+export const useReports = () => useSyncExternalStore(reports.subscribe, reports.get)
 export const useArea = () => useSyncExternalStore(area.subscribe, area.get)
 export const usePlace = () => {
   const id = useArea()

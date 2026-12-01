@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { routeOf } from './answers'
 import { useOnline, useSpeech } from './hooks'
 import Icon from './Icon'
 import { useLang } from './lang'
@@ -14,8 +15,8 @@ const tiles = [
   ['education', '#/services/education'],
   ['utilities', '#/services/utilities'],
   ['allowances', '#/services/allowances'],
-  ['violence', '#/answer'],
-  ['bribe', '#/services/law'],
+  ['violence', '#/emergency/violence'],
+  ['bribe', '#/answer'],
   ['dengue', '#/services/health'],
 ] as const
 
@@ -39,7 +40,7 @@ export default function Home({ onAsk }: { onAsk: (question: string) => void }) {
     event.preventDefault()
     if (!text.trim()) return
     onAsk(text.trim())
-    location.hash = '#/answer'
+    location.hash = routeOf(text)
   }
 
   return (

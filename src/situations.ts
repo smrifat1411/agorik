@@ -17,7 +17,7 @@ export type Situation = {
   local?: boolean
 }
 
-export const pages: SituationId[] = ['fire', 'road', 'ill', 'child', 'money', 'disaster', 'hazard', 'all']
+export const pages: SituationId[] = ['fire', 'road', 'ill', 'violence', 'child', 'money', 'disaster', 'hazard', 'all']
 // Nothing about these calls is kept on the phone.
 export const quiet: string[] = ['violence', 'child', 'mind', 'money']
 
@@ -63,7 +63,12 @@ export function situations(place: Place | undefined, hour: number, wallet = 0): 
       local: true,
     },
     theft: { icon: 'police', row: thana, more: [...thanaMore, emergency999], local: true },
-    violence: { icon: 'violence', row: [national.violence109], more: [national.child1098, emergency999] },
+    violence: {
+      icon: 'violence',
+      row: [national.violence109],
+      page: [national.violence109, national.child1098, ...thana.slice(0, 1)],
+      more: [...thana.slice(1), ...thanaMore, emergency999],
+    },
     child: {
       icon: 'child',
       row: [national.missing13219],

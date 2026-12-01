@@ -1,4 +1,4 @@
-import { phoneById, places, type Phone, type Place, type Service, type Text } from './numbers'
+import { phoneById, places, type Phone, type Place, type Service, type Text } from './numbers.ts'
 import type { TrackId } from './case'
 import type { Waiting } from './waiting'
 

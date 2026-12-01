@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import Answer from './Answer'
 import BankCase from './BankCase'
+import { officeById } from './reports'
+import Board from './Board'
 import CaseChat from './CaseChat'
 import Cases, { outcomeText } from './Cases'
 import Emergency from './Emergency'
@@ -14,7 +17,7 @@ import TabBar, { tabs, type Tab } from './TabBar'
 import TopBar from './TopBar'
 
 export default function App() {
-  const { t } = useLang()
+  const { t, say } = useLang()
   // Kept out of the address, so a shared phone's browser history does not show it.
   const [question, setQuestion] = useState('')
   const path = usePath()
@@ -31,22 +34,21 @@ export default function App() {
   const cases = [...useCases(), useNight()]
   const found = screen === 'cases' ? cases.find(({ id }) => String(id) === rest[0]) : undefined
   const bank = screen === 'cases' && rest[0] === 'bank'
-  const unbuilt = screen === 'answer' || screen === 'services' || screen === 'board' || (screen === 'cases' && rest[0] === 'passport')
-  const title = found ? `${t.case.services[found.situation === 'ill' ? 'ill' : found.service]} · ${outcomeText(t, found)}` : bank ? t.bank.title : screen === 'services' ? t.services : screen === 'place' ? t.place.title : tab === 'home' ? undefined : t.tabs[tab]
+  const unbuilt = screen === 'services' || (screen === 'cases' && rest[0] === 'passport')
+  const office = screen === 'board' ? officeById(rest[0]) : undefined
+  const title = office ? say(office.name) : found ? `${t.case.services[found.situation === 'ill' ? 'ill' : found.service]} · ${outcomeText(t, found)}` : bank ? t.bank.title : screen === 'services' ? t.services : screen === 'place' ? t.place.title : tab === 'home' ? undefined : t.tabs[tab]
   const back = inside ? '#/' : screen === 'place' ? '#/emergency' : rest.length > 0 ? `#/${path.slice(0, path.lastIndexOf('/'))}` : undefined
 
   return (
     <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-white">
       <TopBar title={title} back={back} />
-      {found?.situation === 'ill' ? <NightCase key={found.id} found={found} /> : found ? <CaseChat key={found.id} found={found} /> : bank ? <BankCase /> : <main ref={main} key={screen} className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-2">
+      {found?.situation === 'ill' ? <NightCase key={found.id} found={found} /> : found ? <CaseChat key={found.id} found={found} /> : bank ? <BankCase /> : screen === 'answer' ? <Answer key={question} question={question} onAsk={setQuestion} /> : <main ref={main} key={screen} className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-2">
         {first && <Place first />}
         {tab === 'home' && !inside && !first && <Home onAsk={setQuestion} />}
         {screen === 'emergency' && <Emergency path={path} onAsk={setQuestion} />}
         {screen === 'place' && <Place />}
-        {screen === 'answer' && question && (
-          <p className="ml-auto w-fit max-w-[84%] rounded-card rounded-br-tag bg-ink px-4 py-3 text-white">{question}</p>
-        )}
         {screen === 'cases' && !unbuilt && <Cases />}
+        {screen === 'board' && <Board key={rest[0]} office={office} />}
         {tab === 'more' && <More />}
         {unbuilt && <p className="py-4 text-center text-14 text-ink-2">{t.unbuilt}</p>}
       </main>}
