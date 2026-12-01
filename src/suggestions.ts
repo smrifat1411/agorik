@@ -7,12 +7,12 @@ const list = [
   { id: 'mutation', to: '#/answer', words: ['নাম', 'জমি', 'খতিয়ান', 'namjari', 'jomi', 'land', 'mutation'] },
   { id: 'rail', to: '#/emergency/hazard', words: ['রেল', 'rail', 'track'] },
   { id: 'extraMoney', to: '#/answer', words: ['ঘুষ', 'টাকা', 'চাই', 'খরচ', 'ghush', 'bribe', 'money'] },
-  { id: 'birth', to: '#/services/identity', words: ['জন্ম', 'নিবন্ধন', 'jonmo', 'birth'] },
+  { id: 'birth', to: '#/answer', words: ['জন্ম', 'নিবন্ধন', 'jonmo', 'birth'] },
   { id: 'passport', to: '#/answer', words: ['পাস', 'passport'] },
   { id: 'pin', to: '#/answer', words: ['পিন', 'বিকাশ', 'pin', 'bkash'] },
-  { id: 'bill', to: '#/services/utilities', words: ['বিদ্যু', 'বিল', 'current', 'bill', 'electric'] },
-  { id: 'oldAge', to: '#/services/allowances', words: ['ভাতা', 'বয়স্ক', 'vata', 'allowance'] },
-  { id: 'dengue', to: '#/services/health', words: ['ডেঙ্গু', 'জ্বর', 'dengue', 'fever'] },
+  { id: 'bill', to: '#/answer', words: ['বিদ্যু', 'বিল', 'current', 'bill', 'electric'] },
+  { id: 'oldAge', to: '#/answer', words: ['ভাতা', 'বয়স্ক', 'vata', 'allowance'] },
+  { id: 'dengue', to: '#/answer', words: ['ডেঙ্গু', 'জ্বর', 'dengue', 'fever'] },
 ] as const
 
 // Keyboards write য়, ড় and ঢ় in two ways; NFC makes them one.

@@ -13,6 +13,15 @@
   },
   "sample": "Sample",
   "services": "All services",
+  "list": {
+    "find": "Find a service",
+    "placeholder": "Service name or number",
+    "clear": "Clear",
+    "more": "{n} more",
+    "less": "Show less",
+    "none": "“{name}” is not in this list.",
+    "ask": "Ask Agorik"
+  },
   "home": {
     "title": "Tell us your problem",
     "promise": "For any service, find out the fee, the papers and where to go before you go",

@@ -14,7 +14,8 @@ export type Answer = {
   // The first one is the filled button.
   actions: Action[]
   source?: [Text, url: string, checked: string]
-  next: (AnswerId | Action)[]
+  // An id of this list or of the services list.
+  next: (string | Action)[]
 }
 
 export type AnswerId =
@@ -22,24 +23,24 @@ export type AnswerId =
   | 'land' | 'landStatus' | 'landPay' | 'landExtra' | 'landLate'
   | 'otherExtra' | 'otherLate' | 'scam' | 'atm' | 'gd' | 'relief' | 'accident' | 'unknown'
 
-const call = (label: Text, number: string): Action => ({ label, to: `tel:${number}` })
-const online = (label: Text, url: string): Action => ({ label, to: url })
+export const call = (label: Text, number: string): Action => ({ label, to: `tel:${number}` })
+export const online = (label: Text, url: string): Action => ({ label, to: url })
 
-const call333 = call(['৩৩৩-এ ফোন করুন', 'Call 333'], '333')
+export const call333 = call(['৩৩৩-এ ফোন করুন', 'Call 333'], '333')
 const callAcc = call(['দুদকে ফোন করুন, ১০৬ (ফ্রি)', 'Call the ACC, 106 (free)'], acc)
 const call16445 = call(['১৬৪৪৫-এ ফোন করুন', 'Call 16445'], '16445')
 const call16122 = call(['১৬১২২-এ ফোন করুন', 'Call 16122'], '16122')
 
-const ladder: Step[] = [
+export const grsSteps: Step[] = [
   { name: ['অনলাইনে লিখিত অভিযোগ (GRS)', 'Written complaint online (GRS)'], note: ['৩০ কর্মদিবসে জবাব দেওয়ার কথা', 'A reply is due in 30 working days'] },
   { name: ['জবাবে কাজ না হলে আপিল', 'An appeal if the reply does not help'], note: ['২০ কর্মদিবসে জবাব', 'A reply in 20 working days'] },
   { name: ['শেষে মন্ত্রিপরিষদ বিভাগ', 'Last, the Cabinet Division'], note: ['৬০ কর্মদিবসে জবাব', 'A reply in 60 working days'] },
 ]
-const passportSteps: Step[] = [{ name: ['আগে ১৬৪৪৫-এ ফোন', 'First, call 16445'], note: ['পাসপোর্ট অফিসের কল সেন্টার', 'The passport call centre'] }, ...ladder]
+const passportSteps: Step[] = [{ name: ['আগে ১৬৪৪৫-এ ফোন', 'First, call 16445'], note: ['পাসপোর্ট অফিসের কল সেন্টার', 'The passport call centre'] }, ...grsSteps]
 const landSteps: Step[] = [
   { name: ['আগে ১৬১২২-এ ফোন', 'First, call 16122'], note: ['ভূমি সেবার কল সেন্টার, ২৪ ঘণ্টা', 'The land call centre, 24 hours'] },
   { name: ['এসি ল্যান্ডকে জানান', 'Tell the AC (Land)'], note: ['উপজেলা ভূমি অফিসের প্রধান', 'Head of the upazila land office'] },
-  ...ladder,
+  ...grsSteps,
 ]
 
 const extraDraft = (work: string) =>
@@ -144,7 +145,7 @@ export const answers: Record<AnswerId, Answer> = {
     title: ['কেউ ঘুষ বা বাড়তি টাকা চাইলে', 'If someone wants a bribe or extra money'],
     facts: [],
     actions: [callAcc, board()],
-    steps: ladder,
+    steps: grsSteps,
     draft: extraDraft('[কোন কাজ]-এর'),
     source: guideline,
     next: ['passportExtra', 'landExtra'],
@@ -153,7 +154,7 @@ export const answers: Record<AnswerId, Answer> = {
     title: ['অফিস ঘোরালে বা সময় পার হলে', 'If the office sends you back and forth'],
     facts: [],
     actions: [online(['অনলাইনে অভিযোগ করুন', 'Complain online'], grsForm), call333],
-    steps: ladder,
+    steps: grsSteps,
     draft: lateDraft('[কোন কাজ]-এর', ''),
     source: guideline,
     next: [board(), 'passportLate', 'landLate'],
@@ -218,12 +219,12 @@ export const answers: Record<AnswerId, Answer> = {
       { name: ['১৬৬৯৯', '16699'], note: ['বিনা খরচে সরকারি আইনি পরামর্শ', 'Free government legal advice'] },
     ],
     actions: [call333, call(['১৬৬৯৯-এ ফোন করুন (ফ্রি)', 'Call 16699 (free)'], legalAid), online(['অনলাইনে অভিযোগ করুন', 'Complain online'], grsForm)],
-    next: [],
+    next: [{ label: ['সব সেবা দেখুন', 'See all services'], to: '#/services' }],
   },
 }
 
 // What a chip says to open an answer.
-export const chipFor: Partial<Record<AnswerId, Text>> = {
+export const chipFor: Record<string, Text> = {
   passport: ['ফি আর কাগজ', 'Fee and papers'],
   passportStatus: ['কতদূর হলো দেখব', 'See how far it is'],
   passportExtra: ['বাড়তি টাকা চাইছে', 'They want extra money'],
@@ -235,6 +236,11 @@ export const chipFor: Partial<Record<AnswerId, Text>> = {
   landLate: ['সময় পার হয়ে গেছে', 'It is late'],
   otherExtra: ['বাড়তি টাকা চাইছে', 'They want extra money'],
   otherLate: ['অফিস ঘোরাচ্ছে', 'They send me back and forth'],
+  eticket: ['হাসপাতালের টিকিট', 'Hospital ticket'],
+  rescrutiny: ['খাতা আবার দেখাব', 'Have it re-checked'],
+  bill: ['বিল বেশি এসেছে', 'The bill is too high'],
+  billCheck: ['বিল কত, দেখব', 'See the bill'],
+  noAllowance: ['টাকা আসেনি', 'The money did not come'],
 }
 export const services = { passport: ['ই-পাসপোর্ট', 'E-passport'], land: ['জমির নামজারি', 'Land mutation'], other: ['অন্য কাজ', 'Something else'] } satisfies Record<string, Text>
 
@@ -248,7 +254,7 @@ const dangers: [RegExp, string][] = [
 ]
 
 const topics: [RegExp, AnswerId][] = [
-  [/জিডি|\bgd\b/, 'gd'],
+  [/(শিশু|বাচ্চা|child).*(জিডি|\bgd\b)|(জিডি|\bgd\b).*(শিশু|বাচ্চা|child)/, 'gd'],
   [/ক্ষতিপূরণ|compensation/, 'accident'],
   [/সাহায্য|ত্রাণ|relief/, 'relief'],
   [/পিন|ওটিপি|সিক্রেট|\bpin\b|\botp\b/, 'scam'],

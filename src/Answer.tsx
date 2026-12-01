@@ -1,14 +1,15 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { answers, askedFor, chipFor, landFee, routeOf, services, understand, type Action, type AnswerId } from './answers'
+import { askedFor, chipFor, landFee, routeOf, services, understand, type Action } from './answers'
 import { Mine, Theirs } from './CaseChat'
 import { SampleTag } from './Help'
 import { useCopy, useOnline, useSpeech } from './hooks'
 import Icon from './Icon'
 import { useLang } from './lang'
+import { answerOf, listed, rowNamed } from './services'
 import { Track } from './Track'
 import { card, chip, filled, outlined } from './ui'
 
-type Choice = { label: string; id: AnswerId }
+type Choice = { label: string; id: string }
 
 export default function Answer({ question, onAsk }: { question: string; onAsk: (question: string) => void }) {
   const { t, say } = useLang()
@@ -21,7 +22,9 @@ export default function Answer({ question, onAsk }: { question: string; onAsk: (
   const last = useRef<HTMLDivElement>(null)
   const words = t.answer
   const speech = useSpeech(t.home.example, setText)
-  const { ids, trouble } = understand(question)
+  const named = rowNamed(question)
+  const { ids: known, trouble } = understand(question)
+  const ids: string[] = named ? [named.id] : known.length > 0 || trouble ? known : listed(question)
 
   useLayoutEffect(() => {
     if (picked.length > 0 && box.current && last.current) box.current.scrollTop = last.current.offsetTop - box.current.offsetTop - 12
@@ -41,13 +44,13 @@ export default function Answer({ question, onAsk }: { question: string; onAsk: (
   }
 
   const choices: Choice[] =
-    ids.length > 0 ? [...ids.map((id) => ({ id, label: say(answers[id].title) })), { id: 'unknown', label: words.none }]
-    : trouble ? (['passport', 'land', 'other'] as const).map((name) => ({ id: `${name}${trouble}` as const, label: say(services[name]) }))
+    ids.length > 0 ? [...ids.map((id) => ({ id, label: say(answerOf(id).title) })), { id: 'unknown', label: words.none }]
+    : trouble ? (['passport', 'land', 'other'] as const).map((name) => ({ id: `${name}${trouble}`, label: say(services[name]) }))
     : []
   // Offline the list on the phone asks when it finds more than one; a single one can be refused.
-  const sure: AnswerId | undefined = choices.length === 0 ? 'unknown' : ids.length === 1 || (ids.length > 0 && cameOnline) ? ids[0] : undefined
+  const sure: string | undefined = choices.length === 0 ? 'unknown' : ids.length === 1 || (ids.length > 0 && cameOnline) ? ids[0] : undefined
   const shown = [...(sure ? [sure] : []), ...picked.map(({ id }) => id)]
-  const chips = shown.length > 0 ? answers[shown[shown.length - 1]].next : []
+  const chips = shown.length > 0 ? answerOf(shown[shown.length - 1]).next : []
   const pick = (choice: Choice) => setPicked([...picked, choice])
 
   return (
@@ -80,8 +83,8 @@ export default function Answer({ question, onAsk }: { question: string; onAsk: (
             <div className="flex flex-wrap gap-2 empty:hidden">
               {chips.map((to) => typeof to !== 'string'
                 ? <a key={to.to} href={to.to} className={`flex items-center font-semibold ${chip}`}>{say(to.label)}</a>
-                : !shown.includes(to) && <button key={to} type="button" onClick={() => pick({ id: to, label: say(chipFor[to]!) })} className={chip}>{say(chipFor[to]!)}</button>)}
-              {sure && sure !== 'unknown' && !cameOnline && picked.length === 0 && <button type="button" onClick={() => pick({ id: 'unknown', label: words.none })} className={chip}>{words.none}</button>}
+                : !shown.includes(to) && <button key={to} type="button" onClick={() => pick({ id: to, label: say(chipFor[to]) })} className={chip}>{say(chipFor[to])}</button>)}
+              {sure && sure !== 'unknown' && !named && !cameOnline && picked.length === 0 && <button type="button" onClick={() => pick({ id: 'unknown', label: words.none })} className={chip}>{words.none}</button>}
             </div>
             {shown.length > 0 && <p className="text-12 text-ink-2">{words.note}</p>}
           </>
@@ -122,11 +125,14 @@ export default function Answer({ question, onAsk }: { question: string; onAsk: (
 
 const isOnline = ({ to }: Action) => to.startsWith('http')
 
-function Card({ id, question }: { id: AnswerId; question: string }) {
+const iconOf = ({ to }: Action) =>
+  to.startsWith('tel:') ? 'call' : to.startsWith('sms:') ? 'sms' : to.startsWith('http') ? 'link' : to.startsWith('#/cases') ? 'cases' : to.startsWith('#/board') ? 'board' : 'place'
+
+function Card({ id, question }: { id: string; question: string }) {
   const { t, format, say, day } = useLang()
   const online = useOnline()
   const { copy, last: copied } = useCopy()
-  const { title, plain, facts, quote, steps, draft, actions, source } = answers[id]
+  const { title, plain, facts, quote, steps, draft, actions, source } = answerOf(id)
   const words = t.answer
   const asked = id === 'landExtra' ? askedFor(question) : undefined
   // Offline, the first button that works is the filled one.
@@ -162,7 +168,7 @@ function Card({ id, question }: { id: AnswerId; question: string }) {
           ? <button key={action.to} type="button" disabled aria-label={format(words.needNet, { name: say(action.label) })} className={`${outlined} cursor-not-allowed gap-2 bg-surface! text-ink-2`}><Icon name="towerOff" size={20} />{say(action.label)}</button>
           : (
             <a key={action.to} href={action.to} {...(isOnline(action) && { target: '_blank', rel: 'noreferrer' })} className={`${index === main ? filled : outlined} gap-2`}>
-              <Icon name={action.to.startsWith('tel:') ? 'call' : isOnline(action) ? 'link' : action.to.startsWith('#/cases') ? 'cases' : 'board'} size={20} />
+              <Icon name={iconOf(action)} size={20} />
               {say(action.label)}
             </a>
           ))}

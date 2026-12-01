@@ -5,6 +5,7 @@ import Icon from './Icon'
 import { useLang } from './lang'
 import { firstTurn, useNightStatus } from './NightCase'
 import { tracksIn } from './night'
+import { search } from './services'
 import { useNight, useWaits } from './store'
 import { suggest } from './suggestions'
 import WaitingLine from './WaitingLine'
@@ -17,14 +18,14 @@ const tiles = [
   ['allowances', '#/services/allowances'],
   ['violence', '#/emergency/violence'],
   ['bribe', '#/answer'],
-  ['dengue', '#/services/health'],
+  ['dengue', '#/answer'],
 ] as const
 
 // Dengue, June to December, until the calendar and BMD warnings are in.
 const urgent = 'dengue'
 
 export default function Home({ onAsk }: { onAsk: (question: string) => void }) {
-  const { t, format } = useLang()
+  const { t, format, say } = useLang()
   const online = useOnline()
   const open = Object.keys(useWaits())
   const night = useNight()
@@ -34,7 +35,9 @@ export default function Home({ onAsk }: { onAsk: (question: string) => void }) {
   const [text, setText] = useState('')
   const home = t.home
   const { listening, offlineNote, toggle, stop } = useSpeech(home.example, setText)
-  const found = home.chips.includes(text) ? [] : suggest(text)
+  const hits = suggest(text).map(({ id, to }) => ({ id: id as string, to: to as string, label: home.suggestions[id] }))
+  const listed = text.trim().length < 2 ? [] : search(text).flatMap(({ rows }) => rows).slice(0, 3).map(({ id, to, name }) => ({ id, to: to ?? '#/answer', label: say(name) }))
+  const found = home.chips.includes(text) ? [] : hits.length > 0 ? hits : listed
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -72,11 +75,11 @@ export default function Home({ onAsk }: { onAsk: (question: string) => void }) {
             <div aria-live="polite">
               {found.length > 0 && (
                 <ul aria-label={home.matches} className="absolute inset-x-0 top-15 z-10 rounded-card bg-white p-1 shadow-lg">
-                  {found.map(({ id, to }) => (
+                  {found.map(({ id, to, label }) => (
                     <li key={id}>
-                      <a href={to} onClick={() => onAsk(home.suggestions[id])} className="flex min-h-11 items-center gap-3 rounded-field px-3">
+                      <a href={to} onClick={() => onAsk(label)} className="flex min-h-11 items-center gap-3 rounded-field px-3">
                         <span className="text-ink-2"><Icon name="search" size={20} /></span>
-                        {home.suggestions[id]}
+                        {label}
                       </a>
                     </li>
                   ))}
