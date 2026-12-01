@@ -27,6 +27,7 @@ Listed as the Aethermind 2026 rules (section 7.2) require. Each tool, outside AP
 | TypeScript | Apache-2.0 |
 | Anek Bangla and Noto Sans Bengali, packaged by Fontsource | OFL-1.1 |
 | Material Symbols (icons) | Apache-2.0 |
+| Open Peeps by Pablo Stanley (figures in the pitch deck, not in this repository) | CC0 |
 
 ## Run it
 
