@@ -57,7 +57,444 @@
       "oldAge": "Old age allowance",
       "dengue": "Dengue test and treatment",
       "earthquake": "Earthquake",
-      "fire": "Fire"
+      "fire": "Fire",
+      "heldAmbulance": "They are holding the ambulance"
     }
+  },
+  "close": "Close",
+  "stop": "Stop",
+  "emergency": {
+    "inDanger": "In danger?",
+    "call": "Call: {name} {number}",
+    "free": "Free",
+    "needsInternet": "{name}, needs internet",
+    "more": "More numbers",
+    "now": "Right now",
+    "then": "After that",
+    "talked": "Did you get through?",
+    "yes": "Yes",
+    "notReached": "No",
+    "calledAt": "Called today at {time}",
+    "change": "Change",
+    "choosePlace": "Choose your area",
+    "areaLabel": "Area: {name}, change",
+    "wallet": "Which account",
+    "describePlace": "Describe the place",
+    "fixAge": "Location from 2 minutes ago",
+    "situations": {
+      "fire": "Fire or gas leak",
+      "road": "Road accident",
+      "ill": "Serious illness, snakebite, drowning",
+      "theft": "Theft, mugging, fight",
+      "violence": "Violence against a woman or child",
+      "child": "Lost child",
+      "mind": "Suicidal thoughts, deep distress",
+      "money": "Money or a code is gone",
+      "disaster": "Natural disaster",
+      "hazard": "I saw something dangerous",
+      "all": "All numbers here",
+      "other": "Something else"
+    },
+    "notes": {
+      "money": "bKash, Nagad, Rocket, Upay",
+      "disaster": "Earthquake, flood, cyclone, lightning, landslide",
+      "hazard": "Broken rail track, power line, boat or launch",
+      "ill": "Ambulance held, or none to be had?"
+    },
+    "groups": {
+      "earthquake": "Earthquake or building collapse",
+      "lightning": "Lightning",
+      "flood": "Flood, cyclone or landslide",
+      "rail": "Broken rail track",
+      "wire": "Snapped or hanging power line",
+      "boat": "A boat or launch is sinking",
+      "fireStations": "Fire station",
+      "thanas": "Police",
+      "hospitals": "Hospital",
+      "held": "They are holding the ambulance",
+      "noAmbulance": "No ambulance"
+    },
+    "steps": {
+      "child": [
+        "The first 3 hours matter most: tell the police without delay",
+        "Keep a photo, where and when you last saw the child, and what they wore"
+      ],
+      "money": [
+        "Tell the helpline quickly when and how the money went",
+        "Change your PIN quickly",
+        "Check whether your calls are being forwarded"
+      ]
+    },
+    "stepSource": {
+      "child": "Daily Star Bangla and munalert.org",
+      "money": "bkash.com"
+    },
+    "munAlert": "MUN Alert form",
+    "munAlertSub": "Photo and last-seen place · no GD needed",
+    "onlineGd": "Online GD",
+    "ask": {
+      "relief": [
+        "Government relief",
+        "A fire caused losses. How do I get government relief?"
+      ],
+      "disasterRelief": [
+        "Government relief",
+        "A disaster caused losses. How do I get government relief?"
+      ],
+      "compensation": [
+        "Accident compensation",
+        "How do I get road accident compensation?"
+      ],
+      "gdDraft": [
+        "GD draft",
+        "I cannot find my daughter at the fair"
+      ]
+    },
+    "fare": {
+      "title": "Official fares",
+      "rows": [
+        [
+          "Fire Service, no AC",
+          "Tk 300 up to 8 km, Tk 500 up to 16 km, then Tk 15 a km"
+        ],
+        [
+          "Fire Service, AC",
+          "Tk 500 up to 8 km, Tk 1,000 up to 16 km, then Tk 20 a km"
+        ],
+        [
+          "Fire Service, accident injured",
+          "Free"
+        ],
+        [
+          "Government hospital, e.g. Kushtia General",
+          "Tk 200 inside the municipality, Tk 10 a km outside, both ways"
+        ]
+      ],
+      "none": "There is no official fare for private ambulances yet; a draft is in progress.",
+      "sources": [
+        "Fire Service charter",
+        "Kushtia General Hospital service list"
+      ]
+    }
+  },
+  "waiting": {
+    "came": {
+      "fire": "Has the fire service come?",
+      "health": "Did you get help?",
+      "police": "Have the police come?",
+      "power": "Have they come for the wire?",
+      "ill": "Have you been able to leave?"
+    },
+    "yes": {
+      "fire": "Yes",
+      "health": "Yes",
+      "police": "Yes",
+      "power": "Yes",
+      "ill": "Yes"
+    },
+    "no": {
+      "fire": "Not yet",
+      "health": "Not yet",
+      "police": "Not yet",
+      "power": "Not yet",
+      "ill": "Not yet"
+    },
+    "onTime": "Did they come in time?",
+    "onTimeHealth": "Was it in time?",
+    "inTime": "In time",
+    "late": "Late",
+    "good": "Thank you. Added as a good experience.",
+    "caseOpen": "A case is open, in Applications",
+    "unverified": "Added to Hassles, not verified",
+    "complain": "Start a complaint",
+    "seeCase": "See the case",
+    "logCall": "called {name}",
+    "onTimeIll": "Did you leave in time?",
+    "goodIll": "Noted. If the patient is in hospital you can report later; it all stays on this phone."
+  },
+  "help": {
+    "tell": "Tell my people",
+    "siren": "Siren",
+    "hold": "Press and hold",
+    "sirenLabel": "Siren, press and hold",
+    "sirenOn": "Siren on",
+    "contacts": [
+      "Mum",
+      "Rashed",
+      "Nasrin"
+    ],
+    "opened": "SMS was opened",
+    "notYet": "Not yet",
+    "again": "Open again: {name}",
+    "sms": "SMS {name}",
+    "callContact": "Call {name}",
+    "whatsappOffline": "WhatsApp, needs internet",
+    "edit": "Change the list",
+    "who": "Who to tell in danger",
+    "other": "Someone else",
+    "done": "Done",
+    "remove": "Remove: {name}",
+    "smsApp": "The phone's messages app",
+    "message": "Message",
+    "send": "Send",
+    "draft": "EMERGENCY! I am in danger.",
+    "place": "Place: {name}",
+    "location": "Location (2 min ago): {url}",
+    "time": "Time: {time}",
+    "nearby": "Tell phones near me",
+    "nearbySub": "Over Bluetooth · no balance or internet",
+    "nearbyHow": "This message goes to nearby phones that have Agorik and Bluetooth on.",
+    "nearbyPrivate": "Your name and phone number are not sent.",
+    "nearbyWarn": "Do not turn this on if the person you fear is nearby.",
+    "nearbyGo": "Tell people nearby",
+    "nearbySee": "What the nearby phone shows",
+    "nearbyMessage": "Someone near you is in danger.",
+    "searching": "Looking for nearby phones…",
+    "reached": "Reached 3 phones",
+    "coming": "1 person is coming",
+    "receives": "What a nearby phone gets",
+    "receivedTitle": "Someone near you is in danger",
+    "going": "I am going",
+    "goingDone": "Their phone now shows: someone is coming",
+    "careful": "Do not take a risk alone. Tell 999 first."
+  },
+  "place": {
+    "title": "Choose your area",
+    "heading": "Emergency numbers near you",
+    "why": "The police station, fire station and hospital for your area",
+    "locate": "Use my location",
+    "locating": "Finding your location…",
+    "later": "Later",
+    "only": "These three areas have numbers now"
+  },
+  "case": {
+    "services": {
+      "fire": "Fire service",
+      "health": "Hospital",
+      "police": "Police",
+      "power": "Electricity office",
+      "ill": "Ambulance"
+    },
+    "outcomes": {
+      "never": "Never came",
+      "late": "Came late",
+      "came": "Came"
+    },
+    "outcomesHealth": {
+      "never": "No help",
+      "late": "Help came late",
+      "came": "Got help"
+    },
+    "passportOffice": "Sample passport office",
+    "reported": "Hassle reported",
+    "about": "about {date}",
+    "canComplain": "{outcome} · you can complain",
+    "told": "You told them · is it solved?",
+    "replyLate": "The reply is late · there is a next step",
+    "nextStep": "Not solved · there is a next step",
+    "allUsed": "All steps used, the case stays open",
+    "solvedOn": "Solved · {date}",
+    "closed": "Case closed, not solved",
+    "solvedClosed": "Case closed, solved",
+    "status": "Case status",
+    "open": "Case open · day {n}",
+    "replyDue": "Reply due by {date}",
+    "solved": "Solved",
+    "notSolved": "Not solved",
+    "repliedNotSolved": "They replied, not solved",
+    "ifNoReply": "With no reply, the next step opens after {date}",
+    "reopen": "Open again",
+    "closeCase": "Close the case",
+    "you": "You",
+    "agorik": "Agorik",
+    "cameAnswer": {
+      "fire": "They came",
+      "health": "Got help",
+      "police": "They came",
+      "power": "They came",
+      "ill": "We left"
+    },
+    "notAnswer": {
+      "fire": "Not here yet",
+      "health": "No help yet",
+      "police": "Not here yet",
+      "power": "Not here yet",
+      "ill": "Still cannot leave"
+    },
+    "openedNow": "Case opened",
+    "onBoard": "Added to the hassle record: {office}",
+    "unverified": "Not verified",
+    "stays": "The case stays open. You can keep reporting, step by step, until it is solved. Only you can close it.",
+    "inCharge": "The office in charge",
+    "noTime": "the charter gives no time",
+    "workdays": "{n} working days",
+    "ifProbed": "{n} if investigated",
+    "grsPicks": "GRS picks the appeal officer",
+    "draft": "Draft",
+    "copy": "Copy the draft",
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
+    "skip": "Skip",
+    "sample": "Sample: this case is only on this phone, nothing is really sent anywhere.",
+    "now": "Now: {name}",
+    "callNumber": "Call {number}",
+    "grs": "File on GRS",
+    "by333": "File by phone on {number}",
+    "needsInternet": "needs internet",
+    "haveTold": "I have told them",
+    "haveFiled": "I have filed it",
+    "toldTo": "I told: {name}",
+    "filedWith": "I filed: {name}",
+    "askSolved": "Is it solved?",
+    "askReply": "Did you get a reply?",
+    "counting": "The day count has started. Reply due by {date}.",
+    "number": "Tracking number",
+    "last": "Every official step is used. The case stays open. Free legal advice: 16699.",
+    "askRating": "Are you satisfied with the service?",
+    "ratings": {
+      "ok": "Satisfied",
+      "mid": "So-so",
+      "no": "Not satisfied"
+    },
+    "noted": "Noted with this case.",
+    "youClosed": "You closed the case. The hassle record stays.",
+    "hint": "Write about this case",
+    "numberHint": "Type the number",
+    "send": "Send",
+    "example": "I called again later and nobody answered",
+    "replyBy": "Reply due by {date}",
+    "yourTurn": "Your turn",
+    "save": "Save",
+    "copyNumber": "Copy",
+    "numberIs": "Tracking number: {number}",
+    "saw": "I saw: {status}",
+    "seenAt": "seen by you, {time}",
+    "look": "See the status on GRS",
+    "lookNeeds": "It asks for your mobile and tracking numbers",
+    "askSeen": "What did it show?",
+    "statuses": {
+      "new": "New",
+      "probe": "Under investigation",
+      "serve": "Told to give the service",
+      "closed": "Settled",
+      "rejected": "Rejected"
+    },
+    "outcomesIll": {
+      "never": "Could not leave",
+      "late": "Left late",
+      "came": "Left"
+    },
+    "night": {
+      "offices": {
+        "thana": "Sample police station",
+        "hospital": "Sample district hospital"
+      },
+      "short": {
+        "thana": "Police",
+        "hospital": "Hospital"
+      },
+      "acc": "ACC 106",
+      "count": "Added to the hassle record: {office} · {n} people this month",
+      "tell": "Tell or write what happened, in your own words",
+      "later": "If the patient is in hospital you can report later; it all stays on this phone.",
+      "example": "They told us to take my father to the divisional hospital. We asked for the government ambulance and did not get it. We hired one outside and some men blocked it at the gate. They also took 200 taka for the trolley.",
+      "hint": "Write what happened",
+      "wrongs": {
+        "held": "They held the ambulance",
+        "notGiven": "No government ambulance",
+        "tip": "Tip or extra money",
+        "oxygen": "Oxygen removed for money",
+        "broker": "Broker",
+        "rude": "Bad behaviour"
+      },
+      "heard": "Is this right?",
+      "notHeard": "I did not catch it. Choose below.",
+      "pick": "Choose what happened",
+      "ok": "Yes, that is right",
+      "askWho": "Who held it?",
+      "who": {
+        "staff": "Hospital staff",
+        "outside": "Outsiders",
+        "unknown": "Not sure"
+      },
+      "askPatient": "Who is the patient to you?",
+      "patient": {
+        "parent": "Parent",
+        "spouse": "Husband or wife",
+        "child": "Child",
+        "other": "Someone else"
+      },
+      "two": "Two offices, two papers. Neither waits for the other.",
+      "topic": {
+        "thana": "Ambulance held",
+        "hospital": "Service not given"
+      },
+      "written": "Written complaint to the police station",
+      "atOnce": "Emergency care is “at once” in the charter, so it can be reported any day",
+      "askTaken": "Did the station take the written complaint?",
+      "taken": "Yes",
+      "notTaken": "No",
+      "takenLine": "Took the written complaint",
+      "askAction": "Did they act?",
+      "actionYes": "Yes, it is solved",
+      "thanaNumber": "GD or complaint number",
+      "dayLine": "{name}, day {used} / {limit}",
+      "trackSolved": "Solved",
+      "callAcc": "If money was taken or asked for: ACC {number}",
+      "callHq": "Tell Police HQ {number}",
+      "patientNote": "On GRS a parent, husband or wife, or child of the patient can file.",
+      "share": "Share"
+    }
+  },
+  "unbuilt": "This page is being built",
+  "track": {
+    "title": "How far it is",
+    "done": "done",
+    "step": "Step {n} / {all}",
+    "day": "Day {used} of {limit} working days",
+    "dayOf": "Day {used} of {limit}",
+    "left": "{left} days left",
+    "over": "Time is up",
+    "own": "Your own record · office not joined yet",
+    "live": "Live · joined Agorik",
+    "joined": "Joined Agorik",
+    "offline": "No internet · last news {time}",
+    "waitsForNet": "New status comes when the internet is back",
+    "today": "Filed today"
+  },
+  "bank": {
+    "title": "Money refund request",
+    "name": "Sample bank",
+    "bank": "Bank",
+    "sent": "Request sent",
+    "news": {
+      "reached": "Received",
+      "accepted": "Accepted",
+      "matched": "Matched in the record",
+      "probe": "Under investigation",
+      "done": "Done"
+    },
+    "more": {
+      "reached": "",
+      "accepted": "",
+      "matched": "",
+      "probe": "checking the transaction record",
+      "done": "money refunded"
+    },
+    "ask": "Did you get the money?",
+    "yes": "Yes, I got it",
+    "no": "No",
+    "refunded": "Sample bank: the money has been refunded. Did you get it?",
+    "gotIt": "I have the money",
+    "gotShort": "Money received",
+    "askShort": "Bank: done · did you get the money?",
+    "cell": "The bank’s complaint cell",
+    "cellTime": "Reply in 10 days · last day {date}",
+    "askCell": "Did the complaint cell return the money?",
+    "bb": "Bangladesh Bank, 16236",
+    "bbTime": "If the cell does not resolve it · the bank’s limit {date}",
+    "matched": "Matched in the office record",
+    "note": "Sample: the bank, the number and the news are made up; no real bank is contacted.",
+    "replay": "Restart this sample"
   }
 }

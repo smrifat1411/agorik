@@ -34,7 +34,7 @@ Listed as the Aethermind 2026 rules (section 7.2) require. Each tool, outside AP
 npm install
 npm run dev      # local server
 npm run build    # static files in dist/
-npm test         # checks the search list
+npm test         # checks the search list, the waiting line, the case, the ambulance case and the working days
 ```
 
 ## License

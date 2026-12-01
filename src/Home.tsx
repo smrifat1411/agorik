@@ -1,8 +1,12 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { useOnline } from './hooks'
+import { useState, type FormEvent } from 'react'
+import { useOnline, useSpeech } from './hooks'
 import Icon from './Icon'
 import { useLang } from './lang'
+import { firstTurn, useNightStatus } from './NightCase'
+import { tracksIn } from './night'
+import { useNight, useWaits } from './store'
 import { suggest } from './suggestions'
+import WaitingLine from './WaitingLine'
 
 const tiles = [
   ['medical', '#/services/health'],
@@ -18,45 +22,24 @@ const tiles = [
 // Dengue, June to December, until the calendar and BMD warnings are in.
 const urgent = 'dengue'
 
-const sampleCase = { day: 4, limit: 15 }
-
 export default function Home({ onAsk }: { onAsk: (question: string) => void }) {
   const { t, format } = useLang()
   const online = useOnline()
+  const open = Object.keys(useWaits())
+  const night = useNight()
+  const statuses = useNightStatus()(night)
+  const tracks = night.story?.asked === 'all' ? tracksIn(night) : []
+  const lead = Math.max(0, tracks.indexOf(firstTurn(night, tracks) ?? tracks[0]))
   const [text, setText] = useState('')
-  const [listening, setListening] = useState(false)
-  const [offlineNote, setOfflineNote] = useState(false)
   const home = t.home
+  const { listening, offlineNote, toggle, stop } = useSpeech(home.example, setText)
   const found = home.chips.includes(text) ? [] : suggest(text)
-
-  // Sample speech for the mockup.
-  useEffect(() => {
-    if (!listening) return
-    if (!online) return setListening(false)
-    const timer = setTimeout(() => {
-      setListening(false)
-      setText(home.example)
-    }, 2400)
-    return () => clearTimeout(timer)
-  }, [listening, online, home.example])
-
-  useEffect(() => {
-    if (!offlineNote) return
-    const timer = setTimeout(() => setOfflineNote(false), 3000)
-    return () => clearTimeout(timer)
-  }, [offlineNote])
 
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!text.trim()) return
     onAsk(text.trim())
     location.hash = '#/answer'
-  }
-
-  function onMic() {
-    if (!online) return setOfflineNote(true)
-    if (!listening) setText('')
-    setListening(!listening)
   }
 
   return (
@@ -104,7 +87,7 @@ export default function Home({ onAsk }: { onAsk: (question: string) => void }) {
             type="button"
             aria-label={!online ? home.micOffline : listening ? home.micStop : home.mic}
             aria-pressed={listening}
-            onClick={onMic}
+            onClick={toggle}
             className={`flex size-14 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors ${online ? 'bg-marigold text-ink' : 'bg-surface text-ink-2'} ${listening ? 'animate-listen motion-reduce:animate-none motion-reduce:ring-4 motion-reduce:ring-marigold-soft' : ''}`}
           >
             <Icon name={online ? 'mic' : 'micOff'} size={28} />
@@ -121,7 +104,7 @@ export default function Home({ onAsk }: { onAsk: (question: string) => void }) {
               key={chip}
               type="button"
               onClick={() => {
-                setListening(false)
+                stop()
                 setText(chip)
               }}
               className="min-h-11 cursor-pointer rounded-full border border-line bg-white px-4 text-14"
@@ -132,16 +115,24 @@ export default function Home({ onAsk }: { onAsk: (question: string) => void }) {
         </div>
       </section>
 
-      <a href="#/cases/passport" className="mt-4 flex min-h-12 items-center gap-3 rounded-card border border-line bg-white pr-2 pl-4 text-14">
-        <span className="text-ink-2"><Icon name="clock" size={20} /></span>
-        <span className="flex flex-1 items-center gap-2">
-          <span className="sr-only">{t.tabs.cases}:</span>
-          <strong className="font-semibold">{home.passport}</strong>
-          <span className="text-ink-2">{format(home.day, sampleCase)}</span>
-        </span>
-        <span className="rounded-tag bg-sample-soft px-2 py-0.5 text-12 font-semibold text-sample">{t.sample}</span>
-        <span className="text-ink-2"><Icon name="next" size={20} /></span>
-      </a>
+      {open.length > 0 && (
+        <div className="mt-4 flex flex-col gap-2">
+          {open.map((situation) => <WaitingLine key={situation} situation={situation} />)}
+        </div>
+      )}
+
+      {open.length === 0 && (
+        <a href={`#/cases/${night.id}`} className="mt-4 flex min-h-12 items-center gap-3 rounded-card border border-line bg-white pr-2 pl-4 text-14">
+          <span className="text-ink-2"><Icon name="clock" size={20} /></span>
+          <span className="flex min-w-0 flex-1 flex-col py-2">
+            <span className="sr-only">{t.tabs.cases}:</span>
+            <strong className="font-semibold">{t.case.services.ill}</strong>
+            <span className="text-ink-2">{statuses[statuses.length > 1 ? lead : 0].say}</span>
+          </span>
+          <span className="rounded-tag bg-sample-soft px-2 py-0.5 text-12 font-semibold text-sample">{t.sample}</span>
+          <span className="text-ink-2"><Icon name="next" size={20} /></span>
+        </a>
+      )}
 
       <nav aria-label={home.mostNeeded} className="mt-auto flex flex-col gap-1 pt-4">
         <div className="grid grid-cols-4 gap-x-1 gap-y-4">

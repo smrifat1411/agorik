@@ -1,9 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { datesIn, type Lang } from './dates'
 import bn from './locales/bn.json'
 import en from './locales/en.json'
+import type { Text } from './numbers'
 
-export type Lang = 'bn' | 'en'
-const text: Record<Lang, typeof bn> = { bn, en }
+export type { Lang }
+export type Words = typeof bn
+const text: Record<Lang, Words> = { bn, en }
 
 type Values = Record<string, string | number>
 
@@ -13,7 +16,15 @@ const formatIn = (lang: Lang) => (message: string, values: Values) =>
     return typeof value === 'number' ? new Intl.NumberFormat(lang).format(value) : value
   })
 
-const LangContext = createContext({ lang: 'bn' as Lang, t: bn, format: formatIn('bn'), setLang: (_: Lang) => {} })
+const valuesFor = (lang: Lang) => ({
+  lang,
+  t: text[lang],
+  format: formatIn(lang),
+  say: (both: Text) => both[lang === 'bn' ? 0 : 1],
+  ...datesIn(lang),
+})
+
+const LangContext = createContext({ ...valuesFor('bn'), setLang: (_: Lang) => {} })
 
 export const useLang = () => useContext(LangContext)
 
@@ -35,5 +46,5 @@ export function LangProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [lang])
 
-  return <LangContext value={{ lang, t: text[lang], format: formatIn(lang), setLang }}>{children}</LangContext>
+  return <LangContext value={{ ...valuesFor(lang), setLang }}>{children}</LangContext>
 }

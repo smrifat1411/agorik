@@ -1,6 +1,7 @@
 const list = [
   // Danger first: only three rows are shown.
   { id: 'fire', to: '#/emergency/fire', words: ['আগুন', 'fire', 'agun'] },
+  { id: 'heldAmbulance', to: '#/emergency/ill', words: ['অ্যাম্বু', 'এম্বু', 'আটক', 'ambulance'] },
   { id: 'earthquake', to: '#/emergency', words: ['ভূমিকম্প', 'কম্প', 'earthquake'] },
   { id: 'lostChild', to: '#/answer', words: ['হারি', 'বাচ্চা', 'শিশু', 'baccha', 'lost', 'child'] },
   { id: 'mutation', to: '#/answer', words: ['নাম', 'জমি', 'খতিয়ান', 'namjari', 'jomi', 'land', 'mutation'] },

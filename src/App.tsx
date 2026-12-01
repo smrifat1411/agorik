@@ -1,8 +1,15 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import BankCase from './BankCase'
+import CaseChat from './CaseChat'
+import Cases, { outcomeText } from './Cases'
+import Emergency from './Emergency'
 import Home from './Home'
 import { usePath } from './hooks'
 import { useLang } from './lang'
 import More from './More'
+import NightCase from './NightCase'
+import Place from './Place'
+import { useArea, useCases, useNight } from './store'
 import TabBar, { tabs, type Tab } from './TabBar'
 import TopBar from './TopBar'
 
@@ -10,22 +17,40 @@ export default function App() {
   const { t } = useLang()
   // Kept out of the address, so a shared phone's browser history does not show it.
   const [question, setQuestion] = useState('')
-  const [screen] = usePath().split('/')
-  const tab: Tab = tabs.find((name) => name === screen) ?? 'home'
+  const path = usePath()
+  const [screen, ...rest] = path.split('/')
+  const main = useRef<HTMLElement>(null)
+  // A new page starts at its top; a list of more numbers opens over the same page.
+  useLayoutEffect(() => {
+    if (main.current) main.current.scrollTop = 0
+  }, [screen, rest[0]])
+  // The area is asked once, at the first open, and never in front of the emergency numbers.
+  const first = useArea() === null && screen === ''
+  const tab: Tab = screen === 'place' ? 'emergency' : (tabs.find((name) => name === screen) ?? 'home')
   const inside = screen === 'answer' || screen === 'services'
-  const title = screen === 'services' ? t.services : tab === 'home' ? undefined : t.tabs[tab]
+  const cases = [...useCases(), useNight()]
+  const found = screen === 'cases' ? cases.find(({ id }) => String(id) === rest[0]) : undefined
+  const bank = screen === 'cases' && rest[0] === 'bank'
+  const unbuilt = screen === 'answer' || screen === 'services' || screen === 'board' || (screen === 'cases' && rest[0] === 'passport')
+  const title = found ? `${t.case.services[found.situation === 'ill' ? 'ill' : found.service]} · ${outcomeText(t, found)}` : bank ? t.bank.title : screen === 'services' ? t.services : screen === 'place' ? t.place.title : tab === 'home' ? undefined : t.tabs[tab]
+  const back = inside ? '#/' : screen === 'place' ? '#/emergency' : rest.length > 0 ? `#/${path.slice(0, path.lastIndexOf('/'))}` : undefined
 
   return (
     <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-white">
-      <TopBar title={title} back={inside ? '#/' : undefined} />
-      <main key={screen} className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-2">
-        {tab === 'home' && !inside && <Home onAsk={setQuestion} />}
+      <TopBar title={title} back={back} />
+      {found?.situation === 'ill' ? <NightCase key={found.id} found={found} /> : found ? <CaseChat key={found.id} found={found} /> : bank ? <BankCase /> : <main ref={main} key={screen} className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-2">
+        {first && <Place first />}
+        {tab === 'home' && !inside && !first && <Home onAsk={setQuestion} />}
+        {screen === 'emergency' && <Emergency path={path} onAsk={setQuestion} />}
+        {screen === 'place' && <Place />}
         {screen === 'answer' && question && (
           <p className="ml-auto w-fit max-w-[84%] rounded-card rounded-br-tag bg-ink px-4 py-3 text-white">{question}</p>
         )}
+        {screen === 'cases' && !unbuilt && <Cases />}
         {tab === 'more' && <More />}
-      </main>
-      <TabBar active={tab} />
+        {unbuilt && <p className="py-4 text-center text-14 text-ink-2">{t.unbuilt}</p>}
+      </main>}
+      {!first && <TabBar active={tab} />}
     </div>
   )
 }
