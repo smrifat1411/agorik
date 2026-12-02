@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react'
-import { added, amountIn, kinds, ledger, officeById, offices, proofs, reportsOf, type Kind, type Office, type Proof, type Report } from './reports'
+import { added, amountIn, answers, areas, bands, choices, fits, kinds, ledger, named, officeById, officeFits, offices, proofs, reportsOf, sortOf, type Filter, type Kind, type Office, type Paid, type Proof, type Report } from './reports'
 import { SampleTag } from './Help'
 import { useOnline } from './hooks'
 import Icon from './Icon'
@@ -8,7 +8,7 @@ import { useLang } from './lang'
 import { Sheet } from './Modal'
 import { reports as store, useReports } from './store'
 import { Source } from './Track'
-import { chip, chosen, filled, outlined } from './ui'
+import { chip, chosen, filled, outlined, plain } from './ui'
 
 // One colour for each kind of wrong, the same in the list and in the office's figures.
 const look: Record<Kind, [icon: keyof typeof icons, tile: string]> = {
@@ -111,28 +111,111 @@ export default function Board({ office }: { office?: Office }) {
   )
 }
 
+const orders = { recent: ['new', 'most'], byOffice: ['worst', 'best'] } as const
+type View = { name: keyof typeof orders; query: string; filter: Filter; order: { recent: 'new' | 'most'; byOffice: 'worst' | 'best' } }
+
+// Kept while the app is open, so coming back from an office finds the same list.
+let last: View = { name: 'recent', query: '', filter: {}, order: { recent: 'new', byOffice: 'worst' } }
+
+const groups = { recent: ['area', 'sort', 'kind', 'paid', 'band', 'days'], byOffice: ['area', 'sort'] } as const
+
+// What one choice of a filter is called.
+function useChoiceName() {
+  const { t, say, format } = useLang()
+  const words = t.board
+  return (key: keyof Filter, filter: Filter) => {
+    if (key === 'area') return say(areas[filter.area!])
+    if (key === 'sort') return say(sortOf(offices.find((office) => sortOf(office)[1] === filter.sort)!))
+    if (key === 'kind') return words.kinds[filter.kind!]
+    if (key === 'paid') return words.paidThey[filter.paid!]
+    if (key === 'days') return format(words.lastDays, { n: filter.days! })
+    const at = bands.indexOf(filter.band!)
+    const least = bands[at - 1]
+    return at === 0 ? format(words.upTo, { most: bands[0] }) : at === bands.length - 1 ? format(words.over, { least }) : format(words.between, { least: least + 1, most: bands[at] })
+  }
+}
+
 function List({ onHow }: { onHow: () => void }) {
   const { t, format, say } = useLang()
   const mine = useReports()
-  const [view, setView] = useState<'recent' | 'byOffice'>('recent')
+  const words = t.board
+  const [view, setView] = useState(last)
+  const [open, setOpen] = useState(false)
+  const nameOf = useChoiceName()
+  const { name, query, filter, order } = view
+  const change = (next: Partial<View>) => setView((last = { ...view, ...next }))
+  const today = new Date().toLocaleDateString('en-CA')
+  const keeps = (report: Report, by = filter) => fits(report, by, today) && named(officeById(report.office)!, query)
+
+  const reports = ledger(mine)
+  const counted = (by: Filter) => name === 'recent' ? reports.filter((report) => keeps(report, by)).length : offices.filter((office) => officeFits(office, by) && named(office, query)).length
+  const on = groups[name].filter((key) => filter[key] !== undefined)
+  const without = (key: keyof Filter) => change({ filter: { ...filter, [key]: undefined } })
+
+  const shown = reports.filter((report) => keeps(report))
+  if (order.recent === 'most') shown.sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0))
+  const rate = ({ rate }: Office) => rate ? (order.byOffice === 'worst' ? -rate.n : rate.n) : 101
+  const found = offices.filter((office) => officeFits(office, filter) && named(office, query)).sort((a, b) => rate(a) - rate(b))
+  const none = name === 'recent' ? shown.length === 0 : found.length === 0
+
   return (
     <>
       <div role="group" aria-label={t.tabs.board} className="flex rounded-field bg-surface p-1">
-        {(['recent', 'byOffice'] as const).map((name) => (
+        {(['recent', 'byOffice'] as const).map((one) => (
           <button
-            key={name}
+            key={one}
             type="button"
-            aria-pressed={view === name}
-            onClick={() => setView(name)}
-            className={`min-h-11 flex-1 cursor-pointer rounded-tag px-4 text-14 font-semibold ${view === name ? 'bg-white text-ink' : 'text-ink-2'}`}
+            aria-pressed={name === one}
+            onClick={() => change({ name: one })}
+            className={`min-h-11 flex-1 cursor-pointer rounded-tag px-4 text-14 font-semibold ${name === one ? 'bg-white text-ink' : 'text-ink-2'}`}
           >
-            {t.board[name]}
+            {words[one]}
           </button>
         ))}
       </div>
-      {view === 'recent' && <Ledger reports={ledger(mine)} onHow={onHow} />}
-      {view === 'byOffice' && <ul className="flex flex-col gap-3">
-        {offices.map((office) => (
+      <div className="flex flex-col gap-1">
+        <div className="flex gap-2">
+          <div className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full bg-surface pr-1 pl-4 focus-within:ring-1 focus-within:ring-ink">
+            <span className="text-ink-2"><Icon name="search" size={20} /></span>
+            <input
+              name="office"
+              aria-label={words.find}
+              placeholder={words.findHint}
+              autoComplete="off"
+              enterKeyHint="search"
+              value={query}
+              onChange={(event) => change({ query: event.target.value })}
+              className="h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-2"
+            />
+            {query && (
+              <button type="button" aria-label={t.list.clear} onClick={() => change({ query: '' })} className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-2">
+                <Icon name="close" size={20} />
+              </button>
+            )}
+          </div>
+          <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={`flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-14 font-semibold ${on.length > 0 ? 'border-ink' : 'border-line'}`}>
+            <Icon name="tune" size={20} />
+            {words.filters}
+            {on.length > 0 && <span className="rounded-full bg-ink px-2 text-12 text-white">{format('{n}', { n: on.length })}</span>}
+          </button>
+        </div>
+        {on.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-2">
+            {on.map((key) => (
+              <button key={key} type="button" aria-label={format(words.remove, { name: nameOf(key, filter) })} onClick={() => without(key)} className="flex min-h-11 cursor-pointer items-center">
+                <span className="flex items-center gap-1 rounded-full bg-track py-1 pr-2 pl-3 text-12 font-semibold">{nameOf(key, filter)}<Icon name="close" size={16} /></span>
+              </button>
+            ))}
+            {on.length > 1 && <button type="button" onClick={() => change({ filter: {} })} className="min-h-11 cursor-pointer px-1 text-12 font-semibold underline underline-offset-3">{words.clearAll}</button>}
+          </div>
+        )}
+      </div>
+
+      <p role="status" className={none ? 'text-ink-2' : 'sr-only'}>{none ? words.nothing : format(name === 'recent' ? words.count : words.countOffices, { n: counted(filter) })}</p>
+      {none && <button type="button" onClick={() => change({ filter: {}, query: '' })} className={outlined}>{words.clearAll}</button>}
+      {name === 'recent' && <div className={none ? 'hidden' : ''}><Ledger reports={shown} keeps={keeps} onHow={onHow} /></div>}
+      {name === 'byOffice' && <ul className="flex flex-col gap-3">
+        {found.map((office) => (
           <li key={office.id}>
             <a href={`#/board/${office.id}`} className="flex flex-col gap-2 rounded-card border border-line p-4 active:bg-surface">
               <span className="flex items-center gap-2">
@@ -140,7 +223,7 @@ function List({ onHow }: { onHow: () => void }) {
                 <SampleTag />
               </span>
               <span className="flex items-center justify-between gap-2 text-12 text-ink-2">
-                <span className="truncate py-0.5 leading-normal">{say(office.kind)}</span>
+                <span className="truncate py-0.5 leading-normal">{say(office.kind)} · {say(areas[office.area])}</span>
                 {office.join === 'live' && <Source joined />}
               </span>
               {office.rate ? (
@@ -151,12 +234,49 @@ function List({ onHow }: { onHow: () => void }) {
                     {office.rate.before && <Trend n={office.rate.before} />}
                   </span>
                 </>
-              ) : <span className="text-14 text-ink-2">{t.board.few}</span>}
+              ) : <span className="text-14 text-ink-2">{words.few}</span>}
             </a>
           </li>
         ))}
       </ul>}
+
+      {open && (
+        <Sheet title={words.filters} onClose={() => setOpen(false)}>
+          <div className="flex flex-col gap-4">
+            {groups[name].map((key) => {
+              const all = choices(key, filter, counted)
+              return all.length > 0 && (
+                <Choices key={key} label={words[key]}>
+                  {all.map(({ value, n }) => (
+                    <button key={value} type="button" aria-pressed={filter[key] === value} onClick={() => change({ filter: { ...filter, [key]: filter[key] === value ? undefined : value } })} className={filter[key] === value ? chosen : chip}>
+                      {nameOf(key, { [key]: value })} <span className={`font-semibold ${filter[key] === value ? '' : 'text-ink-2'}`}>{format('{n}', { n })}</span>
+                    </button>
+                  ))}
+                </Choices>
+              )
+            })}
+            <Choices label={words.order}>
+              {orders[name].map((one) => (
+                <button key={one} type="button" aria-pressed={order[name] === one} onClick={() => change({ order: { ...order, [name]: one } })} className={order[name] === one ? chosen : chip}>{words.orders[one]}</button>
+              ))}
+            </Choices>
+            <div className="sticky -bottom-4 -mx-4 -mb-4 flex gap-2 bg-white px-4 pt-2 pb-4">
+              {on.length > 0 && <button type="button" onClick={() => change({ filter: {} })} className={`${plain} w-auto! shrink-0`}>{words.clearAll}</button>}
+              <button type="button" onClick={() => setOpen(false)} className={filled}>{format(name === 'recent' ? words.show : words.showOffices, { n: counted(filter) })}</button>
+            </div>
+          </div>
+        </Sheet>
+      )}
     </>
+  )
+}
+
+function Choices({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-col gap-2">
+      <span className="text-14 font-semibold">{label}</span>
+      <div className="flex flex-wrap gap-2">{children}</div>
+    </div>
   )
 }
 
@@ -262,7 +382,7 @@ function ProofTag({ proof }: { proof: Proof }) {
 }
 
 // Without an office it holds every office's reports, and each row opens that office's page.
-function Ledger({ reports, office, onHow }: { reports: Report[]; office?: Office; onHow: () => void }) {
+function Ledger({ reports, office, keeps = () => true, onHow }: { reports: Report[]; office?: Office; keeps?: (report: Report) => boolean; onHow: () => void }) {
   const { t, format, say, day } = useLang()
   const online = useOnline()
   const mine = useReports()
@@ -271,7 +391,7 @@ function Ledger({ reports, office, onHow }: { reports: Report[]; office?: Office
   const words = t.board
   const first = office ? 3 : 5
   const shown = reports.filter(({ proof }) => !only || proof === only)
-  const held = mine.filter((report) => report.state === 'checking' && (!office || report.office === office.id))
+  const held = mine.filter((report) => report.state === 'checking' && (!office || report.office === office.id) && keeps({ ...report, proof: 'seen' }))
   const count = (proof?: Proof) => (proof ? reports.filter((report) => report.proof === proof) : reports).length
   const meta = (report: { office: string; on: string }) => (office ? day(report.on) : `${day(report.on)} · ${say(officeById(report.office)!.name)}`)
   const href = (report: { office: string }) => (office ? undefined : `#/board/${report.office}`)
@@ -286,10 +406,10 @@ function Ledger({ reports, office, onHow }: { reports: Report[]; office?: Office
       {!office && (
         <>
           <span aria-hidden="true" className="mt-2 flex h-1.5 gap-0.5 overflow-hidden rounded-full">
-            {strongest.map((proof) => <span key={proof} className={proofLook[proof][1]} style={{ flexGrow: count(proof) }} />)}
+            {strongest.filter((proof) => count(proof) > 0).map((proof) => <span key={proof} className={proofLook[proof][1]} style={{ flexGrow: count(proof) }} />)}
           </span>
           <div role="group" aria-label={words.filter} className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
-            {[undefined, ...strongest].map((proof) => (
+            {[undefined, ...strongest].filter((proof) => !proof || proof === only || count(proof) > 0).map((proof) => (
               <button key={proof ?? 'all'} type="button" aria-pressed={only === proof} onClick={() => setOnly(proof)} className="flex min-h-11 shrink-0 cursor-pointer items-center">
                 <span className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-12 ${only === proof ? 'border-ink bg-ink text-white' : 'border-line'}`}>
                   {proof && <span className={`size-2 rounded-full ${proofLook[proof][1]}`} />}
@@ -323,7 +443,7 @@ type RowProps = { report: Omit<Report, 'proof'>; own?: boolean; meta: string; hr
 function ReportRow({ report, own, meta, href, children }: RowProps) {
   const { t, format } = useLang()
   const [icon, tile] = look[report.kind]
-  const title = t.board.kinds[report.kind]
+  const title = report.paid === 'yes' ? t.board.paidRow : report.paid === 'no' ? t.board.refusedRow : t.board.kinds[report.kind]
   return (
     <li className="relative flex items-center gap-3 py-3">
       <span className={`flex size-9 shrink-0 items-center justify-center rounded-field ${tile}`}><Icon name={icon} size={20} /></span>
@@ -359,6 +479,18 @@ function How({ onClose }: { onClose: () => void }) {
   )
 }
 
+// Never a must. At the end only a yes or a no is left.
+export function AskPaid({ value, atEnd, onChange }: { value?: Paid; atEnd?: boolean; onChange: (paid?: Paid) => void }) {
+  const { t } = useLang()
+  return (
+    <Choices label={t.board.paid}>
+      {answers.filter((one) => !atEnd || one !== 'later').map((one) => (
+        <button key={one} type="button" aria-pressed={value === one} onClick={() => onChange(value === one ? undefined : one)} className={value === one ? chosen : chip}>{t.board.paidMine[one]}</button>
+      ))}
+    </Choices>
+  )
+}
+
 function ReportSheet({ office: from, onClose }: { office?: Office; onClose: () => void }) {
   const { t, say } = useLang()
   const words = t.board
@@ -367,13 +499,14 @@ function ReportSheet({ office: from, onClose }: { office?: Office; onClose: () =
   const today = new Date().toLocaleDateString('en-CA')
   const [on, setOn] = useState(today)
   const [amount, setAmount] = useState('')
+  const [paid, setPaid] = useState<Paid>()
   const field = 'h-12 w-full rounded-field border border-field bg-white px-3 font-normal'
   const mine = useReports()
 
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!office || !kind) return
-    store.set([{ office: office.id, kind, on, amount: kind === 'money' ? amountIn(amount) : undefined, state: 'checking' }, ...store.get()])
+    store.set([{ office: office.id, kind, on, amount: kind === 'money' ? amountIn(amount) : undefined, paid: kind === 'money' ? paid : undefined, state: 'checking' }, ...store.get()])
     onClose()
   }
 
@@ -410,6 +543,7 @@ function ReportSheet({ office: from, onClose }: { office?: Office; onClose: () =
             </label>
           )}
         </div>
+        {kind === 'money' && <AskPaid value={paid} onChange={setPaid} />}
         <p className="text-12 text-ink-2">{office?.join === 'live' ? words.noteLive : words.note}</p>
         <button type="submit" disabled={!office || !kind} className={office && kind ? filled : `${filled} cursor-not-allowed opacity-40`}>{words.submit}</button>
       </form>

@@ -11,8 +11,9 @@ import Icon from './Icon'
 import { acc, grs, grsForm, legalAid, passportRungs as rungs, type Rung } from './ladder'
 import { useLang } from './lang'
 import { Sheet } from './Modal'
-import { amountSaid, freshPassport, hear, isOver, limit, moved, opens, told as kinds, type Told } from './passport'
-import { amountIn, officeById, type Kind } from './reports'
+import { amountSaid, freshPassport, hear, isOver, limit, moved, opens, told as kinds, type Told, settled, unsettled } from './passport'
+import { amountIn, officeById, type Kind, type Paid } from './reports'
+import { AskPaid } from './Board'
 import { passport as store, usePassport } from './store'
 import { Bar, DayBar, Source, Track, type TrackStep } from './Track'
 import { button, card, chip, chosen, filled, outlined, plain, small } from './ui'
@@ -28,7 +29,7 @@ export default function PassportCase() {
   const limitOf = useLimit()
   const online = useOnline()
   const found = usePassport()
-  const [telling, setTelling] = useState<{ kinds: Kind[]; amount: string; said?: string }>()
+  const [telling, setTelling] = useState<{ kinds: Kind[]; amount: string; paid?: Paid; said?: string }>()
   const [whole, setWhole] = useState(false)
   const { copy, last: copied } = useCopy()
   const box = useRef<HTMLElement>(null)
@@ -64,7 +65,7 @@ export default function PassportCase() {
 
   function confirm() {
     if (!telling) return
-    tell(telling.kinds.map((kind, index) => ({ kind, amount: kind === 'money' ? amountIn(telling.amount) : undefined, said: index === 0 ? telling.said : undefined })))
+    tell(telling.kinds.map((kind, index) => ({ kind, amount: kind === 'money' ? amountIn(telling.amount) : undefined, paid: kind === 'money' ? telling.paid : undefined, said: index === 0 ? telling.said : undefined })))
     setTelling(undefined)
   }
 
@@ -76,7 +77,7 @@ export default function PassportCase() {
   const call = (number: string, label: string, look: string) => <a href={`tel:${number}`} className={`${look} gap-2`}><Icon name="call" size={20} />{label}</a>
   const copyLabel = (key: number, idle: string) => <span aria-live="polite">{copied?.key !== key ? idle : copied.ok ? words.copied : words.copyFailed}</span>
   const taka = (n: number) => format(t.board.taka, { n })
-  const label = ({ kind, amount }: Pick<Told, 'kind' | 'amount'>) => (amount ? `${t.board.kinds[kind]}: ${taka(amount)}` : t.board.kinds[kind])
+  const label = ({ kind, amount, paid }: Told) => [amount ? `${t.board.kinds[kind]}: ${taka(amount)}` : t.board.kinds[kind], paid && t.board.paidMine[paid]].filter(Boolean).join(' · ')
 
   const draftOf = (index: number) => (
     <details key={index}>
@@ -191,6 +192,7 @@ export default function PassportCase() {
             <input name="amount" inputMode="numeric" autoComplete="off" value={digits(telling.amount)} onChange={(event) => setTelling({ ...telling, amount: event.target.value })} placeholder="৳" className="h-12 rounded-field border border-field px-3 text-16 font-normal" />
           </label>
         )}
+        {telling.kinds.includes('money') && <AskPaid value={telling.paid} onChange={(paid) => setTelling({ ...telling, paid })} />}
         <button type="button" disabled={telling.kinds.length === 0} onClick={confirm} className={telling.kinds.length > 0 ? filled : `${button} cursor-default bg-surface text-ink-2`}>{words.night.ok}</button>
         <button type="button" onClick={() => setTelling(undefined)} className={outlined}>{words.skip}</button>
       </section>
@@ -369,12 +371,14 @@ function Closing() {
   const found = usePassport()
   const before = [...new Set(found.told.map(({ kind }) => kind))]
   const [picked, setPicked] = useState<Kind[]>(before)
+  const [paid, setPaid] = useState<Paid>()
   const now = progress(found)
   const words = t.case
+  const open = !before.includes('money') || found.told.some(unsettled)
   const all: Kind[] = [...kinds, 'late']
 
   const act = (what: Act['what'], text?: string) => store.set({ ...store.get(), acts: [...store.get().acts, { what, at: Date.now(), text }], asked: what === 'reopened' ? undefined : store.get().asked })
-  const done = () => store.set({ ...store.get(), asked: true, told: [...store.get().told, ...picked.filter((kind) => !before.includes(kind)).map((kind) => ({ kind, at: Date.now() }))] })
+  const done = () => store.set({ ...store.get(), asked: true, told: [...settled(store.get().told, paid), ...picked.filter((kind) => !before.includes(kind)).map((kind) => ({ kind, at: Date.now(), paid: kind === 'money' ? paid : undefined }))] })
 
   return (
     <>
@@ -403,6 +407,7 @@ function Closing() {
               </button>
             ))}
           </div>
+          {picked.includes('money') && open && <AskPaid atEnd value={paid} onChange={setPaid} />}
           <button type="button" onClick={done} className={filled}>{picked.length > 0 ? words.night.ok : t.passport.none}</button>
         </section>
       ) : (

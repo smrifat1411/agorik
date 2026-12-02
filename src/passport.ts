@@ -1,12 +1,12 @@
 import type { Act } from './case'
-import { amountIn, type Kind, type Mine } from './reports.ts'
+import { amountIn, type Kind, type Mine, type Paid } from './reports.ts'
 import { moneyIn } from './night.ts'
 import { daysUsed, lastDay } from './workdays.ts'
 
 export const limit = 15
 export const told = ['money', 'papers', 'known'] as const satisfies Kind[]
 
-export type Told = { kind: Kind; at: number; amount?: number; said?: string }
+export type Told = { kind: Kind; at: number; amount?: number; paid?: Paid; said?: string }
 export type Passport = {
   own?: true
   // The day of the photo and fingerprints: the working days run from here.
@@ -35,7 +35,7 @@ export const isOver = (from: number, now: number) => new Date(now).setHours(12, 
 
 // With its number an application is matched, so its reports go up without the queue.
 export const reportsIn = ({ id, told }: Passport): Mine[] =>
-  told.map(({ kind, at, amount }) => ({ office: 'passport', kind, on: new Date(at).toLocaleDateString('en-CA'), amount, state: id ? 'up' : 'checking', kept: true }))
+  told.map(({ kind, at, amount, paid }) => ({ office: 'passport', kind, on: new Date(at).toLocaleDateString('en-CA'), amount, paid, state: id ? 'up' : 'checking', kept: true }))
 
 export const started = (from: number, now: number, id?: string): Passport => ({ own: true, from, openedAt: now, id, told: [], acts: [{ what: 'sent', at: from }], drafts: {} })
 
@@ -50,8 +50,12 @@ function back(now: number, days: number) {
 export function freshPassport(now = Date.now(), replayed = false): Passport {
   const from = back(now, 4)
   const at = back(now, 1)
-  return { ...started(from, from, '4122-000075823'), own: undefined, told: replayed ? [] : [{ kind: 'money', amount: 1500, at }] }
+  return { ...started(from, from, '4122-000075823'), own: undefined, told: replayed ? [] : [{ kind: 'money', amount: 1500, paid: 'later', at }] }
 }
+
+// At the end the answer is asked again, unless it is already a yes or a no.
+export const unsettled = ({ kind, paid }: Pick<Told, 'kind' | 'paid'>) => kind === 'money' && paid !== 'yes' && paid !== 'no'
+export const settled = (told: Told[], paid?: Paid) => told.map((one) => (paid && unsettled(one) ? { ...one, paid } : one))
 
 // The sample's clock, moved to the day after the last one.
 export function moved(found: Passport, now: number): Passport {

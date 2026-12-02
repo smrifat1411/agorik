@@ -3,7 +3,7 @@ import test from 'node:test'
 import { progress } from './case.ts'
 import { passportDraft } from './draft.ts'
 import { passportRungs } from './ladder.ts'
-import { amountSaid, freshPassport, hear, isOver, limit, moved, opens, reportsIn, started } from './passport.ts'
+import { amountSaid, freshPassport, hear, isOver, limit, moved, opens, reportsIn, settled, started } from './passport.ts'
 import { daysUsed, lastDay } from './workdays.ts'
 
 const at = (iso: string) => new Date(`${iso}T15:00`).getTime()
@@ -45,4 +45,17 @@ test('the days come first, then the call, then GRS with the facts in its draft',
   assert.equal(passportRungs[progress(late).rung].days, 30)
   assert.match(passportDraft(late, 2), /১,৫০০ টাকা/)
   assert.match(passportDraft(late, 2), /৪১২২-০০০০৭৫৮২৩/)
+})
+
+test('the last answer fills what was open, and never changes a yes or a no', () => {
+  const told = (['later', undefined, 'yes', 'no'] as const).map((paid) => ({ kind: 'money' as const, at: 1, paid }))
+  assert.deepEqual(settled([...told, { kind: 'papers', at: 1 }], 'no').map(({ paid }) => paid), ['no', 'no', 'yes', 'no', undefined])
+  assert.deepEqual(settled(told, undefined), told)
+})
+
+test('whether it was paid never goes into the letter the citizen signs', () => {
+  const found = freshPassport(at('2026-12-01'))
+  const letter = (paid?: 'yes' | 'no') => passportDraft({ ...found, told: found.told.map((one) => ({ ...one, paid })) }, 2)
+  assert.equal(letter('yes'), letter())
+  assert.equal(letter('no'), letter())
 })
