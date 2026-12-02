@@ -53,7 +53,6 @@ export default function Siren() {
     <>
       <button
         type="button"
-        aria-label={t.help.sirenLabel}
         onPointerDown={hold}
         onPointerUp={letGo}
         onPointerLeave={letGo}
