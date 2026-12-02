@@ -14,12 +14,14 @@ import NightCase from './NightCase'
 import PassportCase from './PassportCase'
 import Place from './Place'
 import ServiceList from './ServiceList'
-import { useCases, useNight } from './store'
+import { useCases, useNight, usePlaces } from './store'
 import TabBar, { tabs, type Tab } from './TabBar'
 import TopBar from './TopBar'
 
 export default function App() {
-  const { t, say } = useLang()
+  const { t, say, format } = useLang()
+  // Call logs name their office from the list, so the screen follows it when it comes.
+  const districts = usePlaces()
   // Kept out of the address, so a shared phone's browser history does not show it.
   const [question, setQuestion] = useState('')
   const path = usePath()
@@ -28,7 +30,7 @@ export default function App() {
   // A new page starts at its top; a list of more numbers opens over the same page.
   useLayoutEffect(() => {
     if (main.current) main.current.scrollTop = 0
-  }, [screen, rest[0]])
+  }, [screen, screen === 'place' ? path : rest[0]])
   const tab: Tab = screen === 'place' ? 'emergency' : (tabs.find((name) => name === screen) ?? 'home')
   const inside = screen === 'answer' || screen === 'services'
   const cases = [...useCases(), useNight()]
@@ -36,10 +38,13 @@ export default function App() {
   const bank = screen === 'cases' && rest[0] === 'bank'
   const passport = screen === 'cases' && rest[0] === 'passport'
   const office = screen === 'board' ? officeById(rest[0]) : undefined
-  const title = office ? say(office.name) : found ? `${t.case.services[found.situation === 'ill' ? 'ill' : found.service]} · ${outcomeText(t, found)}` : bank ? t.bank.title : passport ? t.home.passport : screen === 'services' ? t.services : screen === 'place' ? t.place.title : tab === 'home' ? undefined : t.tabs[tab]
-  const afterPlace = rest[0] === 'help' ? '#/emergency/help' : '#/emergency'
+  const fromHelp = rest[0] === 'help'
+  const afterPlace = fromHelp ? '#/emergency/help' : '#/emergency'
+  const placeBase = fromHelp ? '#/place/help' : '#/place'
+  const district = screen === 'place' ? districts.find(({ id }) => id === rest[fromHelp ? 1 : 0]) : undefined
+  const title = office ? say(office.name) : found ? `${t.case.services[found.situation === 'ill' ? 'ill' : found.service]} · ${outcomeText(t, found)}` : bank ? t.bank.title : passport ? t.home.passport : screen === 'services' ? t.services : screen === 'place' ? (district ? format(t.place.district, { name: say(district.name) }) : t.place.title) : tab === 'home' ? undefined : t.tabs[tab]
   // From the list an answer goes back to its section.
-  const back = screen === 'answer' && rest[0] ? `#/services/${rest[0]}` : inside ? '#/' : screen === 'place' ? afterPlace : rest.length > 0 ? `#/${path.slice(0, path.lastIndexOf('/'))}` : undefined
+  const back = screen === 'answer' && rest[0] ? `#/services/${rest[0]}` : inside ? '#/' : screen === 'place' ? (district ? placeBase : afterPlace) : rest.length > 0 ? `#/${path.slice(0, path.lastIndexOf('/'))}` : undefined
 
   return (
     <div className="mx-auto flex h-dvh max-w-[480px] flex-col bg-white">
@@ -48,7 +53,7 @@ export default function App() {
         {tab === 'home' && !inside && <Home onAsk={setQuestion} />}
         {screen === 'services' && <ServiceList key={rest[0]} first={rest[0]} onAsk={setQuestion} />}
         {screen === 'emergency' && <Emergency path={path} onAsk={setQuestion} />}
-        {screen === 'place' && <Place back={afterPlace} />}
+        {screen === 'place' && <Place key={district?.id} back={afterPlace} base={placeBase} district={district} />}
         {screen === 'cases' && <Cases />}
         {screen === 'board' && <Board key={rest[0]} office={office} />}
         {tab === 'more' && <More />}

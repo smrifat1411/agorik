@@ -31,6 +31,10 @@ export function situations(place: Place | undefined, hour: number, wallet = 0): 
   const thana = place?.thana ?? []
   const hospitalMore = place?.hospitalMore ?? []
   const thanaMore = place?.thanaMore ?? []
+  const others = place?.others ?? []
+  // A known place with none of its own falls to the national number.
+  const or999 = (list: Phone[]) => (place && list.length === 0 ? [emergency999] : list)
+  const ownFire = fire.length > 0
 
   const mind: Phone[] =
     hour >= 15 || hour < 3 ? [national.kaanPeteRoi]
@@ -42,19 +46,19 @@ export function situations(place: Place | undefined, hour: number, wallet = 0): 
   const notGiven = [...hospital, ...station, ...hospitalMore]
 
   return {
-    fire: { icon: 'fire', row: place ? fire : [fire102], page: place ? fire : [fire102], more: place ? [fire102, fireControl, emergency999] : [fireControl, emergency999], local: true },
+    fire: { icon: 'fire', row: ownFire ? fire : [fire102], page: ownFire ? fire : [fire102], more: ownFire ? [fire102, fireControl, emergency999] : [fireControl, emergency999], local: true },
     road: {
       icon: 'car',
-      row: hospital,
+      row: or999(hospital),
       page: [...hospital.slice(0, 1), ...fire.slice(0, 1), ...thana.slice(0, 1)],
       more: [...hospital.slice(1), ...hospitalMore, ...fire.slice(1), ...thana.slice(1), ...thanaMore, emergency999],
       local: true,
     },
     ill: {
       icon: 'ill',
-      row: hospital,
-      groups: [['noAmbulance', [...hospital.slice(0, 1), ...(place ? station : [fire102])]], ['held', thana.slice(0, 1)]],
-      more: [...hospital.slice(1), ...hospitalMore, ...thanaMore.slice(0, 1), ...(place ? [fire102] : []), emergency999],
+      row: or999(hospital),
+      groups: [['noAmbulance', [...hospital.slice(0, 1), ...(ownFire ? station : [fire102])]], ['held', thana.slice(0, 1)]],
+      more: [...hospital.slice(1), ...hospitalMore, ...thanaMore.slice(0, 1), ...(ownFire ? [fire102] : []), emergency999],
       next: {
         police: [...held, ...hospitalMore, ...hospital, fire102, emergency999],
         health: [...notGiven, fire102, emergency999],
@@ -62,7 +66,7 @@ export function situations(place: Place | undefined, hour: number, wallet = 0): 
       },
       local: true,
     },
-    theft: { icon: 'police', row: thana, more: [...thanaMore, emergency999], local: true },
+    theft: { icon: 'police', row: or999(thana), more: [...thanaMore, emergency999], local: true },
     violence: {
       icon: 'violence',
       row: [national.violence109],
@@ -94,7 +98,11 @@ export function situations(place: Place | undefined, hour: number, wallet = 0): 
     all: {
       icon: 'list',
       row: [],
-      groups: [['fireStations', fire], ['thanas', thana], ['hospitals', hospital]],
+      groups: [
+        ['fireStations', [...fire, ...others.filter(({ service }) => service === 'fire')]],
+        ['thanas', [...thana, ...others.filter(({ service }) => service === 'police')]],
+        ['hospitals', [...hospital, ...others.filter(({ service }) => service === 'health')]],
+      ],
       more: [...thanaMore, ...hospitalMore, fire102, emergency999],
       local: true,
     },

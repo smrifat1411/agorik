@@ -13,11 +13,14 @@ export type Phone = {
   // What a call log says: the post, never the office.
   post?: Text
   free?: true
+  // A thana of a city police force.
+  metro?: true
 }
 
 export type Place = {
   id: string
   name: Text
+  district: Text
   at: string
   metro?: true
   fire: Phone[]
@@ -26,6 +29,8 @@ export type Place = {
   thana: Phone[]
   thanaMore: Phone[]
   rail: Phone[]
+  // A whole district: every number outside its Sadar, each with its upazila.
+  others?: Phone[]
 }
 
 export const sources = {
@@ -67,65 +72,104 @@ const hospital = (id: string, name: Text, number: string, facility: number, chec
   post: sub === head ? ['হাসপাতালের প্রধান', 'Head of the hospital'] : ['হাসপাতাল', 'Hospital'],
 })
 
-const narsingdiThana: Text = ['নরসিংদী মডেল থানা', 'Narsingdi Model Police Station']
-const madhabdiThana: Text = ['মাধবদী থানা', 'Madhabdi Police Station']
-const narsingdiHospital: Text = ['নরসিংদী জেলা হাসপাতাল', 'Narsingdi District Hospital']
-const uttaraWest: Text = ['উত্তরা পশ্চিম থানা', 'Uttara West Police Station']
-const uttaraEast: Text = ['উত্তরা পূর্ব থানা', 'Uttara East Police Station']
-const kuwaitHospital: Text = ['কুয়েত বাংলাদেশ মৈত্রী সরকারি হাসপাতাল', 'Kuwait Bangladesh Friendship Govt. Hospital']
-const lohagaraThana: Text = ['লোহাগাড়া থানা', 'Lohagara Police Station']
-const lohagaraHospital: Text = ['লোহাগাড়া উপজেলা স্বাস্থ্য কমপ্লেক্স', 'Lohagara Upazila Health Complex']
-
-// Three sample areas for the mockup. The full directory comes in the build phase.
-export const places: Place[] = [
-  {
-    id: 'narsingdi',
-    name: ['নরসিংদী সদর', 'Narsingdi Sadar'],
-    at: '23.93223,90.71541',
-    fire: [
-      fire('fireNarsingdi', ['নরসিংদী ফায়ার স্টেশন', 'Narsingdi Fire Station'], '01901020902'),
-      fire('fireMadhabdi', ['মাধবদী ফায়ার স্টেশন', 'Madhabdi Fire Station'], '01901020904'),
-    ],
-    hospital: [
-      hospital('hospitalNarsingdi', narsingdiHospital, '01701248152', 447, '2026-11-22'),
-      hospital('hospital100', ['১০০ শয্যা বিশিষ্ট জেলা হাসপাতাল, নরসিংদী', 'Narsingdi 100 Bed Zilla Hospital'], '01730324787', 448, '2026-11-15', ['জরুরি বিভাগ · ২৪ ঘণ্টা', 'Emergency desk · 24 hours']),
-    ],
-    hospitalMore: [hospital('hospitalNarsingdi2', narsingdiHospital, '02224452092', 447, '2026-11-22')],
-    thana: [police('thanaNarsingdi', narsingdiThana, '01320091380', duty), police('thanaMadhabdi', madhabdiThana, '01320091541', duty)],
-    thanaMore: [
-      police('ocNarsingdi', narsingdiThana, '01320091375', oc),
-      police('ocMadhabdi', madhabdiThana, '01320091536', oc),
-      police('controlNarsingdi', ['নরসিংদী জেলা পুলিশ কন্ট্রোল রুম', 'Narsingdi police control room'], '01320092298'),
-    ],
-    rail: [],
-  },
-  {
-    id: 'uttara',
-    name: ['উত্তরা, ঢাকা', 'Uttara, Dhaka'],
-    at: '23.87470,90.38980',
-    metro: true,
-    fire: [fire('fireUttara', ['উত্তরা ফায়ার স্টেশন', 'Uttara Fire Station'], '01901020782')],
-    hospital: [hospital('hospitalUttara', kuwaitHospital, '0248958918', 23250, '2026-11-26')],
-    hospitalMore: [hospital('hospitalUttara2', kuwaitHospital, '0248958920', 23250, '2026-11-26')],
-    thana: [police('thanaUttaraWest', uttaraWest, '01320041824', duty), police('thanaUttaraEast', uttaraEast, '01320041796', duty)],
-    thanaMore: [police('ocUttaraWest', uttaraWest, '01320041817', oc), police('ocUttaraEast', uttaraEast, '01320041789', oc)],
-    rail: [
-      { id: 'railControl', name: ['রেলওয়ে পুলিশ কন্ট্রোল রুম, ঢাকা', 'Railway Police control room, Dhaka'], number: '01320179098', source: 'railPolice', checked: '2026-11-29', service: 'police', post: ['রেলওয়ে পুলিশ', 'Railway Police'] },
-      { ...police('railThana', ['ঢাকা রেলওয়ে থানা', 'Dhaka Railway Police Station'], '01320178646', duty), checked: '2026-11-29' },
-    ],
-  },
-  {
-    id: 'lohagara',
-    name: ['লোহাগাড়া, চট্টগ্রাম', 'Lohagara, Chattogram'],
-    at: '21.98607,92.11205',
-    fire: [fire('fireLohagara', ['লোহাগাড়া ফায়ার স্টেশন', 'Lohagara Fire Station'], '01901021605')],
-    hospital: [hospital('hospitalLohagara', lohagaraHospital, '01730324449', 787, '2026-11-14', ['জরুরি বিভাগ · ২৪ ঘণ্টা', 'Emergency desk · 24 hours'])],
-    hospitalMore: [hospital('hospitalLohagara2', lohagaraHospital, '01701248418', 787, '2026-11-14', head)],
-    thana: [police('thanaLohagara', lohagaraThana, '01320107813', duty)],
-    thanaMore: [police('ocLohagara', lohagaraThana, '01320107808', oc)],
-    rail: [],
-  },
+const desk: Text = ['জরুরি বিভাগ · ২৪ ঘণ্টা', 'Emergency desk · 24 hours']
+const deskNumber = '0173032'
+const rail: Phone[] = [
+  { id: 'railControl', name: ['রেলওয়ে পুলিশ কন্ট্রোল রুম, ঢাকা', 'Railway Police control room, Dhaka'], number: '01320179098', source: 'railPolice', checked: '2026-11-29', service: 'police', post: ['রেলওয়ে পুলিশ', 'Railway Police'] },
+  { ...police('railThana', ['ঢাকা রেলওয়ে থানা', 'Dhaka Railway Police Station'], '01320178646', duty), checked: '2026-11-29' },
 ]
+
+// Built from the emergency directory by research/places/build.py in the workspace.
+type Row = [id: string, bn: string, en: string, numbers: string[], facility?: number, checked?: string]
+type Kind = 'fire' | 'police' | 'hospital'
+type Area = { id: string; bn: string; en: string; at: string; metro?: number } & Record<Kind, Row[]>
+type DistrictRow = { id: string; bn: string; en: string; at: string; areas: Area[]; rest: [Kind, ...Row][] }
+
+const textOf = (bn: string, en: string): Text => [bn || en, en]
+const fireOf = ([id, bn, en, [number]]: Row) => fire(id, textOf(bn, en), number)
+const policeOf = ([id, bn, en, [first, second]]: Row, metro: boolean) => ({
+  duty: { ...police(id, textOf(bn, en), first, duty), ...(metro ? { metro: true as const } : {}) },
+  oc: second ? [police(`${id}-oc`, textOf(bn, en), second, oc)] : [],
+})
+// The registry lists the 24-hour desk first when there is one, then the head of the hospital's official SIM.
+function hospitalOf([id, bn, en, numbers, facility, checked]: Row) {
+  const first = numbers[0].startsWith(deskNumber) ? desk : head
+  return numbers.map((number, index) =>
+    hospital(index ? `${id}-${index}` : id, textOf(bn, en), number, facility!, checked!, index === 0 ? first : index === 1 && first === desk ? head : undefined),
+  )
+}
+
+export type District = { id: string; name: Text; whole: Place; towns: Place[]; city: Place[] }
+
+const districtOf = (row: DistrictRow): District => {
+  const district: Text = [row.bn, row.en]
+  // The Sadar upazila stands in for an area that has no station, thana or hospital of its own.
+  const main = row.areas.find(({ en, metro }) => !metro && en.includes('Sadar'))
+
+  function placeOf(area: Area): Place {
+    const from = (kind: Kind) => (area[kind].length || !main ? area : main)
+    const polices = from('police').police.map((found) => policeOf(found, !!from('police').metro))
+    const hospitals = from('hospital').hospital.map(hospitalOf)
+    return {
+      id: area.id,
+      name: textOf(area.bn, area.en),
+      district,
+      at: area.at,
+      ...(area.metro && { metro: true as const }),
+      fire: from('fire').fire.map(fireOf),
+      thana: polices.map(({ duty }) => duty),
+      thanaMore: polices.flatMap(({ oc }) => oc),
+      hospital: hospitals.map(([first]) => first),
+      hospitalMore: hospitals.flatMap((phones) => phones.slice(1)),
+      rail: row.en === 'Dhaka' ? rail : [],
+    }
+  }
+
+  const areas = row.areas.map(placeOf)
+  const label = (phone: Phone, area: Area): Phone => ({ ...phone, sub: textOf(area.bn, area.en) })
+  // The whole district: its Sadar first, every other number below with its upazila.
+  const others = [...row.areas.filter((area) => area !== main).flatMap((area) => [
+    ...area.fire.map((found) => label(fireOf(found), area)),
+    ...area.police.map((found) => label(policeOf(found, !!area.metro).duty, area)),
+    ...area.hospital.map((found) => label(hospitalOf(found)[0], area)),
+  ]), ...row.rest.map(([kind, ...found]) => (kind === 'fire' ? fireOf(found) : kind === 'police' ? policeOf(found, false).duty : hospitalOf(found)[0]))]
+  const sadar = main && areas[row.areas.indexOf(main)]
+  const whole: Place = {
+    id: row.id,
+    name: [`${row.bn} জেলা`, `${row.en} district`],
+    district,
+    at: row.at,
+    fire: sadar?.fire ?? [],
+    thana: sadar?.thana ?? [],
+    thanaMore: sadar?.thanaMore ?? [],
+    hospital: sadar?.hospital ?? [],
+    hospitalMore: sadar?.hospitalMore ?? [],
+    rail: row.en === 'Dhaka' ? rail : [],
+    others,
+  }
+  return { id: row.id, name: district, whole, towns: areas.filter(({ metro }) => !metro), city: areas.filter(({ metro }) => metro) }
+}
+
+// The mockup's sample location: Narsingdi Sadar.
+export const sampleId = 'u30680060'
+
+// The list is not in the app's first load: it comes right after, and the citizen's own area is kept on the phone (store.ts).
+export let districts: District[] = []
+let places: Place[] = []
+const listeners = new Set<() => void>()
+export const placesLoaded = () => districts
+export function onPlaces(listener: () => void) {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+export const placesReady = import('./places.data.ts').then(({ default: data }) => {
+  districts = (data as unknown as DistrictRow[]).map(districtOf)
+  places = districts.flatMap(({ whole, towns, city }) => [...towns, ...city, whole])
+  for (const { fire, hospital, hospitalMore, thana, thanaMore, rail, others = [] } of places)
+    for (const phone of [...fire, ...hospital, ...hospitalMore, ...thana, ...thanaMore, ...rail, ...others]) if (!all.has(phone.id)) all.set(phone.id, phone)
+  listeners.forEach((listener) => listener())
+})
+export const placeById = (id: string | null | undefined) => places.find((place) => place.id === id)
 
 export const national = {
   fire102: { id: 'fire102', name: ['ফায়ার সার্ভিস ও সিভিল ডিফেন্স', 'Fire Service and Civil Defence'], number: '102', source: 'portal', checked: '2026-07-28', service: 'fire', post: ['১০২', '102'] },
@@ -153,8 +197,8 @@ export const wallets = [
   { label: ['উপায়', 'Upay'], id: 'upay', name: ['উপায় হেল্পলাইন', 'Upay helpline'], number: '16268', source: 'upay', checked: '2026-11-29', sub: ['২৪ ঘণ্টা', '24 hours'] },
 ] satisfies (Phone & { label: Text })[]
 
-const all: Phone[] = [...Object.values(national), ...wallets]
-for (const { fire, hospital, hospitalMore, thana, thanaMore, rail } of places) all.push(...fire, ...hospital, ...hospitalMore, ...thana, ...thanaMore, ...rail)
+const all = new Map<string, Phone>()
+for (const phone of [...Object.values(national), ...wallets]) all.set(phone.id, phone)
 
-export const phoneById = (id: string) => all.find((phone) => phone.id === id)
+export const phoneById = (id: string) => all.get(id)
 export const postOf = ({ post, name }: Phone) => post ?? name

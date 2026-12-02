@@ -9,7 +9,7 @@ import { national, sources, wallets, type Phone } from './numbers'
 import NumberLine from './NumberLine'
 import Siren from './Siren'
 import { order, pages, quiet, situations, type SituationId } from './situations'
-import { follow, useFix, usePlace, useWaits, waits as store } from './store'
+import { findPlace, follow, useFix, usePlace, useWaits, waits as store } from './store'
 import WaitingLine from './WaitingLine'
 import { called, calledBeforeNo, notReached } from './waiting'
 
@@ -32,7 +32,7 @@ export default function Emergency({ path, onAsk }: { path: string; onAsk: (quest
   const { t, format, say, digits, day, ago } = useLang()
   const online = useOnline()
   const place = usePlace()
-  const here = whereAmI(useFix(), place)
+  const here = whereAmI(useFix(), place, findPlace)
   const waits = useWaits()
   const [asking, setAsking] = useState('')
   const [failed, setFailed] = useState<string[]>([])
@@ -307,7 +307,7 @@ type Line = (phone: Phone, situation: string, look: 'outlined') => ReactNode
 
 function HelpPage({ nearby, sub, line }: { nearby: boolean; sub?: string; line: Line }) {
   const { t } = useLang()
-  const { place } = whereAmI(useFix(), usePlace())
+  const { place } = whereAmI(useFix(), usePlace(), findPlace)
   const local = localNumber(place, useWaits())
   // A nearby phone is never certain, so 999 is beside it there.
   const phones = nearby && local !== national.emergency999 ? [national.emergency999, local] : [local]

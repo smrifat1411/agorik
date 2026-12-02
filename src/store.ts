@@ -3,7 +3,7 @@ import type { Mine } from './reports'
 import { filed, type Case } from './case'
 import type { Fix } from './danger'
 import { freshNight, sampleId } from './night'
-import { places } from './numbers'
+import { onPlaces, placeById, placesLoaded, type Place } from './numbers'
 import { freshPassport, reportsIn } from './passport'
 import { without, type Waits } from './waiting'
 
@@ -41,6 +41,15 @@ export const reports = kept<Mine[]>('boardReports', [])
 export const area = kept<string | null>('area', null)
 // The last location, kept until a newer one comes. A hand-picked area is not one.
 export const fix = kept<Fix | null>('fix', null)
+// The areas this phone has used, so their numbers show before the full list has come, and without it.
+const known = kept<Record<string, Place>>('knownPlaces', {})
+export const findPlace = (id: string | null | undefined) => placeById(id) ?? (id ? known.get()[id] : undefined)
+
+export function setArea(place: Place, located?: boolean) {
+  known.set({ ...known.get(), [place.id]: place })
+  if (located) fix.set({ id: place.id, at: Date.now() })
+  area.set(place.id)
+}
 
 // An open case follows its waiting line.
 export function follow(next: Waits, situation: string) {
@@ -67,8 +76,10 @@ export const usePassport = () => useSyncExternalStore(passport.subscribe, passpo
 export const useReports = () => [...reportsIn(usePassport()), ...useSyncExternalStore(reports.subscribe, reports.get)]
 export const useFix = () => useSyncExternalStore(fix.subscribe, fix.get)
 export const useArea = () => useSyncExternalStore(area.subscribe, area.get)
+export const usePlaces = () => useSyncExternalStore(onPlaces, placesLoaded)
 export const usePlace = () => {
+  usePlaces()
   const id = useArea()
   const last = useFix()?.id
-  return places.find((place) => place.id === id) ?? places.find((place) => place.id === last)
+  return findPlace(id) ?? findPlace(last)
 }

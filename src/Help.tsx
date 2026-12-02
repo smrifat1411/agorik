@@ -4,8 +4,8 @@ import { useOnline } from './hooks'
 import Icon from './Icon'
 import { useLang } from './lang'
 import Modal from './Modal'
-import { places } from './numbers'
-import { fix as fixes, useFix, usePlace, useWaits } from './store'
+import { sampleId } from './numbers'
+import { findPlace, fix as fixes, useFix, usePlace, useWaits } from './store'
 
 const button = 'flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-field px-3 text-14 font-semibold'
 const heading = 'flex items-center gap-2 font-heading text-18 font-bold'
@@ -21,7 +21,7 @@ export function useDangerText() {
   const fix = useFix()
   const picked = usePlace()
   const waits = useWaits()
-  const { place, at } = whereAmI(fix, picked)
+  const { place, at } = whereAmI(fix, picked, findPlace)
   const [locating, setLocating] = useState(online)
 
   // The message opens with the last location at once; a newer one replaces it when it comes. Sample location for the mockup.
@@ -29,7 +29,7 @@ export function useDangerText() {
     setLocating(online)
     if (!online) return
     const timer = setTimeout(() => {
-      fixes.set({ id: (fixes.get() ?? picked ?? places[0]).id, at: Date.now() })
+      fixes.set({ id: fixes.get()?.id ?? picked?.id ?? sampleId, at: Date.now() })
       setLocating(false)
     }, 1400)
     return () => clearTimeout(timer)

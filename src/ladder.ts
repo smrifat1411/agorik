@@ -1,4 +1,4 @@
-import { phoneById, places, type Phone, type Place, type Service, type Text } from './numbers.ts'
+import { phoneById, type Service, type Text } from './numbers.ts'
 import type { TrackId } from './case'
 import type { Waiting } from './waiting'
 
@@ -20,16 +20,13 @@ const samples: Record<Service, Text> = {
 }
 export const officeOf = ({ service }: { service: Service }) => samples[service]
 
-const phonesOf = ({ fire, hospital, hospitalMore, thana, thanaMore, rail }: Place) => [...fire, ...hospital, ...hospitalMore, ...thana, ...thanaMore, ...rail]
-
 export const callsOf = ({ log }: Pick<Waiting, 'log'>) =>
   log.flatMap(({ what, at, phone }) => {
     const found = what === 'call' && phone ? phoneById(phone) : undefined
     return found ? [{ at, phone: found }] : []
   })
 
-const placeOf = (phone: Phone) => places.find((place) => phonesOf(place).some(({ id }) => id === phone.id))
-const inMetro = (wait: Pick<Waiting, 'log'>) => callsOf(wait).some(({ phone }) => placeOf(phone)?.metro)
+const inMetro = (wait: Pick<Waiting, 'log'>) => callsOf(wait).some(({ phone }) => phone.metro)
 const inRail = (wait: Pick<Waiting, 'log'>) => callsOf(wait).some(({ phone }) => phone.id.startsWith('rail'))
 
 const guideline: Text = ['GRS নির্দেশিকা ২০১৮', 'GRS guideline 2018']

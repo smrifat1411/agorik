@@ -27,6 +27,7 @@ Listed as the Aethermind 2026 rules (section 7.2) require. Each tool, outside AP
 | TypeScript | Apache-2.0 |
 | Anek Bangla and Noto Sans Bengali, packaged by Fontsource | OFL-1.1 |
 | Material Symbols (icons) | Apache-2.0 |
+| Bangladesh GeoCode by Nuhil Mehdy (Bangla names of districts and upazilas in the place list) | MIT |
 | Open Peeps by Pablo Stanley (figures in the pitch deck, not in this repository) | CC0 |
 
 ## Run it
@@ -35,7 +36,7 @@ Listed as the Aethermind 2026 rules (section 7.2) require. Each tool, outside AP
 npm install
 npm run dev      # local server
 npm run build    # static files in dist/
-npm test         # checks the search list, the waiting line, the case, the ambulance case, the passport case, the board, the answers, the services and the working days
+npm test         # checks the search list, the place list, the waiting line, the case, the ambulance case, the passport case, the board, the answers, the services and the working days
 ```
 
 ## License

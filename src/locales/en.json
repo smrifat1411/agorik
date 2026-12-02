@@ -279,7 +279,22 @@
     "title": "Choose your area",
     "locate": "Use my location",
     "locating": "Finding your location…",
-    "only": "For now, numbers are available for these three areas"
+    "here": "Are you here now?",
+    "yes": "Yes, I’m here",
+    "no": "No, somewhere else",
+    "search": "District, upazila or thana",
+    "clear": "Clear",
+    "none": "Nothing found with that name",
+    "noneHow": "Check the spelling. You can search in Bangla or English.",
+    "allDistricts": "See all districts",
+    "districts": "Districts",
+    "district": "{name} district",
+    "upazilas": "Upazilas",
+    "city": "City thanas",
+    "results": "Matches",
+    "whole": "I don’t know the upazila",
+    "wholeSub": "Shows numbers for the whole district",
+    "loading": "Loading the list of areas…"
   },
   "case": {
     "services": {

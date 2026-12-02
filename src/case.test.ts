@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { filed, outcome, progress, rungState, type Act, type Case } from './case.ts'
-import { places } from './numbers.ts'
+import { placeById, placesReady, sampleId } from './numbers.ts'
 import { answered, called, notReached, without } from './waiting.ts'
 
-const [first, second] = places[0].fire
+await placesReady
+const sample = placeById(sampleId)!
+const [first, second] = sample.fire
 const told = answered(answered(called({}, 'fire', first, 1), 'fire', 'no', 2), 'fire', 'complain', 3)
 
 function after(...acts: (Act['what'] | [Act['what'], string])[]) {

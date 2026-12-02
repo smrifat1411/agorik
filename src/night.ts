@@ -62,10 +62,10 @@ export function freshNight(now = Date.now(), replayed = false): Case {
     stage: 'late',
     situation: 'ill',
     complaint: 'late',
-    last: 'thanaNarsingdi',
+    last: 'police-0137',
     log: [
-      { what: 'call', at: ago(night, 21, 40), phone: 'hospitalNarsingdi' },
-      { what: 'call', at: ago(night, 21, 52), phone: 'thanaNarsingdi' },
+      { what: 'call', at: ago(night, 21, 40), phone: 'hosp-0247' },
+      { what: 'call', at: ago(night, 21, 52), phone: 'police-0137' },
       { what: 'no', at: ago(night, 22, 5) },
       { what: 'came', at: ago(night, 22, 40) },
     ],

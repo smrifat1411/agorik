@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { national, places } from './numbers.ts'
+import { national, placeById, placesReady, sampleId } from './numbers.ts'
 import { answered, called, calledBeforeNo, notReached, saidNo } from './waiting.ts'
 
-const [first, second] = places[0].fire
+await placesReady
+const sample = placeById(sampleId)!
+const [first, second] = sample.fire
 
 test('a call opens the waiting line, a second call joins it', () => {
   let waits = called({}, 'fire', first, 1)
@@ -13,7 +15,7 @@ test('a call opens the waiting line, a second call joins it', () => {
 })
 
 test('keeps nothing for violence, a lost child, distress or money', () => {
-  for (const situation of ['violence', 'child', 'mind', 'money']) assert.deepEqual(called({}, situation, places[0].thana[0], 1), {})
+  for (const situation of ['violence', 'child', 'mind', 'money']) assert.deepEqual(called({}, situation, sample.thana[0], 1), {})
   assert.deepEqual(called({}, 'other', national.emergency999, 1), {})
 })
 
