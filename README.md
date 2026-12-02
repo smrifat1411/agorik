@@ -14,8 +14,8 @@ Listed as the Aethermind 2026 rules (section 7.2) require. Each tool, outside AP
 
 | Tool | Used for |
 |---|---|
-| Claude (Anthropic) | Research, documentation, design and code |
-| Gemini (Google) | Idea discussion |
+| Claude (Anthropic) | Coding assistant |
+| F5-TTS | Voice-over from the presenter's own voice |
 
 ### Open-source libraries
 
