@@ -44,7 +44,7 @@ export function useDangerText() {
 
   return {
     sms: lines(t.help.draft, where, link, who, time),
-    nearby: lines(t.help.nearbyMessage, where, who, time),
+    nearby: lines(t.help.nearbyMessage, where, link, who, time),
     locating,
     placed: !!place,
   }

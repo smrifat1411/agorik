@@ -8,6 +8,8 @@ export type Waiting = {
   last: string
   log: Entry[]
   complaint?: 'late' | 'never'
+  // Asked after the answer; nothing goes to the board unless it is true.
+  shared?: boolean
 }
 // One open call for each situation, kept on this phone.
 export type Waits = Record<string, Waiting>
@@ -44,6 +46,11 @@ export function answered(waits: Waits, situation: string, answer: 'no' | 'came' 
     : answer === 'late' ? { ...wait, stage: 'late', complaint: 'late' }
     : { ...wait, complaint: 'never' }
   return { ...waits, [situation]: next }
+}
+
+export function share(waits: Waits, situation: string, yes: boolean): Waits {
+  const wait = waits[situation]
+  return wait ? { ...waits, [situation]: { ...wait, shared: yes } } : waits
 }
 
 export const saidNo = (wait: Waiting) => wait.log.some((entry) => entry.what === 'no')

@@ -2,7 +2,7 @@ import Icon from './Icon'
 import { useLang } from './lang'
 import { phoneById, postOf } from './numbers'
 import { follow, useWaits, waits as store } from './store'
-import { answered, saidNo, without, type Entry } from './waiting'
+import { answered, saidNo, share, without, type Entry } from './waiting'
 
 export default function WaitingLine({ situation }: { situation: string }) {
   const { t, format, say, clock } = useLang()
@@ -43,7 +43,10 @@ export default function WaitingLine({ situation }: { situation: string }) {
     },
   }
   const ask = stage === 'waiting' || stage === 'came' ? asks[stage] : undefined
-  const title = ask?.title ?? (stage !== 'good' ? text.caseOpen : service === 'ill' ? text.goodIll : text.good)
+  const shareable = stage === 'late' || (stage === 'good' && service !== 'ill')
+  const asking = shareable && wait.shared === undefined
+  const said = wait.shared ? (stage === 'good' ? text.good : text.unverified) : text.notShared
+  const title = ask?.title ?? (stage === 'late' ? text.caseOpen : service === 'ill' ? text.goodIll : asking ? text.askGood : said)
 
   return (
     <section aria-label={title} className="flex flex-col gap-2 rounded-card bg-surface pt-2 pr-2 pb-3 pl-4">
@@ -69,7 +72,21 @@ export default function WaitingLine({ situation }: { situation: string }) {
         </div>
       )}
       {stage !== 'good' && <p className="pr-2 text-12 text-ink-2">{wait.log.map(write).join(' · ')}</p>}
-      {stage === 'late' && <p className="text-12 text-ink-2">{text.unverified}</p>}
+      {asking && (
+        <>
+          {stage === 'late' && <p className="pr-2 text-14 font-semibold">{text.askLate}</p>}
+          <p className="pr-2 text-12 text-ink-2">{t.help.nearbyPrivate}</p>
+          <div className="grid grid-cols-2 gap-2 pr-2 text-14 font-semibold">
+            <button type="button" onClick={() => store.set(share(store.get(), situation, true))} className="min-h-12 cursor-pointer rounded-field border border-line bg-white px-2">
+              {text.share}
+            </button>
+            <button type="button" onClick={() => store.set(share(store.get(), situation, false))} className="min-h-12 cursor-pointer rounded-field border border-line bg-white px-2">
+              {text.keep}
+            </button>
+          </div>
+        </>
+      )}
+      {stage === 'late' && !asking && <p className="text-12 text-ink-2">{said}</p>}
       {stage === 'waiting' && saidNo(wait) && !wait.complaint && (
         <a
           href={`#/cases/${wait.id}`}

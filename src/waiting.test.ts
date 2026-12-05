@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { national, placeById, placesReady, sampleId } from './numbers.ts'
-import { answered, called, calledBeforeNo, notReached, saidNo } from './waiting.ts'
+import { answered, called, calledBeforeNo, notReached, saidNo, share } from './waiting.ts'
 
 await placesReady
 const sample = placeById(sampleId)!
@@ -46,4 +46,11 @@ test('the next-numbers list skips the number already called, not the one being c
   assert.equal(calledBeforeNo(waits.fire), first.id)
   waits = called(waits, 'fire', second, 3)
   assert.equal(calledBeforeNo(waits.fire), first.id)
+})
+
+test('an answer is shared only when the citizen says yes', () => {
+  const waits = answered(answered(called({}, 'fire', first, 1), 'fire', 'came', 2), 'fire', 'inTime', 3)
+  assert.equal(waits.fire.shared, undefined)
+  assert.equal(share(waits, 'fire', false).fire.shared, false)
+  assert.equal(share(waits, 'fire', true).fire.shared, true)
 })
