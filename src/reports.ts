@@ -100,7 +100,7 @@ export const offices: Office[] = [
     rows: [
       { id: 'late', n: 15, unit: people, label: ['দেরি হয়েছে', 'Delayed'], how: ['গড়ে ৭ দিন বেশি · ব্যাংকের রেকর্ড থেকে', '7 days late on average · from the bank’s record'] },
       { id: 'ontime', n: 47, unit: people, label: ['১০ দিনে টাকা পেয়েছেন', 'Got the money in 10 days'], how: ['৬২ জনের মধ্যে · ব্যাংকের রেকর্ডে মিলেছে, নাগরিক নিশ্চিত করেছেন', 'Of 62 · matched in the bank’s record, confirmed by the citizen'] },
-      { id: 'noreply', n: 6, unit: ['টি', ''], label: ['৪৮ ঘণ্টায় জবাব আসেনি', 'No reply in 48 hours'], how: ['৮৮টি আবেদনের মধ্যে', 'Of 88 requests'] },
+      { id: 'noreply', n: 6, unit: ['টি', ''], label: ['সময়মতো জবাব আসেনি', 'No reply in time'], how: ['৮৮টি আবেদনের মধ্যে', 'Of 88 requests'] },
       { id: 'reject', n: 4, unit: people, label: ['কারণ ছাড়া বাতিল', 'Rejected without a reason'], note: self },
     ],
     stories: [
