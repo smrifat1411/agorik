@@ -19,6 +19,7 @@ const portal = from('portal', '2026-07-28')
 const birthOffice: Source = [['রেজিস্ট্রার জেনারেলের কার্যালয়', 'Office of the Registrar General'], 'https://orgbdr.gov.bd/pages/static-pages/69cf48059d736d71f1a34c8c', '2026-11-27']
 const nid = (tab: string): Source => [['নির্বাচন কমিশন', 'Election Commission'], `https://services.nidw.gov.bd/nid-pub/faq?tab=${tab}`, '2026-11-27']
 const tickets: Source = [['স্বাস্থ্য অধিদপ্তর', 'DGHS'], 'https://eappointment.dghs.gov.bd/', '2026-11-27']
+const dengueTest: Source = [['বিডিনিউজ২৪', 'bdnews24'], 'https://bdnews24.com/health/6875f4d25cda', '2026-12-05']
 const brta: Source = [['বিআরটিএ', 'BRTA'], 'https://brta.gov.bd/pages/office-citizen-charters/6922d8a2933eb65569df9729', '2026-11-27']
 const landFees: Source = [['ভূমি মন্ত্রণালয়', 'Ministry of Land'], 'https://land.gov.bd/vumisheba-fee?lang=bn', '2026-11-27']
 const powerNews: Source = [['বাংলা ট্রিবিউন', 'Bangla Tribune'], 'https://www.banglatribune.com/business/power-and-fuel/960633', '2026-08-03']
@@ -41,10 +42,13 @@ export const sections: Section[] = [
         words: /ডেঙ্গু|জ্বর|dengue|fever/,
         answer: {
           title: ['জ্বর বা ডেঙ্গুর ভয় হলে', 'Fever, or you fear dengue'],
-          plain: ['১৬২৬৩-তে ফোনে ডাক্তারের পরামর্শ পাবেন', 'On 16263 a doctor advises you by phone'],
-          facts: [['where', ['যেকোনো সরকারি হাসপাতাল', 'Any government hospital']]],
+          plain: ['সরকারি হাসপাতালে ডেঙ্গুর NS1 পরীক্ষা বিনামূল্যে, ৩১ ডিসেম্বর পর্যন্ত', 'The NS1 dengue test is free at government hospitals, until 31 December'],
+          facts: [
+            ['where', ['যেকোনো সরকারি হাসপাতাল', 'Any government hospital']],
+            ['cost', ['NS1 পরীক্ষা বিনামূল্যে', 'NS1 test: free'], ['৩১ ডিসেম্বর ২০২৬ পর্যন্ত', 'Until 31 Dec 2026']],
+          ],
           actions: [call(['ডাক্তারকে ফোন করুন, ১৬২৬৩', 'Call a doctor, 16263'], '16263'), page('#/emergency/ill', ['অবস্থা খারাপ? কাছের হাসপাতাল', 'Getting worse? Nearest hospital'])],
-          source: tickets,
+          source: dengueTest,
           next: ['eticket'],
         },
       },
